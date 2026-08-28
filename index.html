@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bitácora de Capacitación SAP B1 — TABSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B2545; --steel:#234E70; --teal:#1E9C89; --amber:#E8A03D; --coral:#D85C4A;
+  --ink:#14202B; --mist:#71889A; --line:#DCE4E8; --bg:#F3F6F7; --surface:#FFFFFF; --surface-2:#EEF3F4;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+a{color:var(--steel);}
+
+.shell{max-width:1240px;margin:0 auto;padding:0 24px 80px;}
+.topbar{background:var(--navy);color:#EAF1F5;padding:28px 24px 0;}
+.topbar-inner{max-width:1240px;margin:0 auto;padding-bottom:22px;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8FB4D1;font-weight:600;margin:0 0 6px;}
+.topbar h1{font-size:26px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em;}
+.topbar p{margin:0;color:#B7CBDA;font-size:13.5px;max-width:680px;line-height:1.5;}
+
+.route-wrap{margin-top:26px;overflow-x:auto;padding-bottom:4px;}
+.route-today{font-size:11px;color:#F4C98A;font-weight:600;margin-bottom:6px;letter-spacing:.02em;}
+.wp.done .lbl{color:#7FE0CC;}
+.route{display:flex;align-items:flex-end;min-width:640px;position:relative;padding:0 4px 10px;}
+.route::before{content:"";position:absolute;left:16px;right:16px;top:34px;height:2px;background:repeating-linear-gradient(90deg,#3E6488 0 6px,transparent 6px 11px);}
+.wp{flex:1;position:relative;text-align:center;padding-top:6px;}
+.wp .dot{width:13px;height:13px;border-radius:50%;background:#123A5E;border:2px solid #5C87A8;margin:0 auto 8px;position:relative;z-index:2;}
+.wp.done .dot{background:var(--teal);border-color:var(--teal);}
+.wp.now .dot{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 4px rgba(232,160,61,.25);}
+.wp .lbl{font-size:11px;color:#9DBAD0;font-weight:600;letter-spacing:.02em;}
+.wp .sub{font-size:10px;color:#6E93AE;margin-top:2px;}
+.wp.goal .lbl{color:#F4C98A;}
+.ship{position:absolute;top:-14px;font-size:16px;transform:translateX(-50%);}
+
+.tabs{display:flex;gap:4px;margin:22px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.tab{padding:10px 14px;font-size:13px;font-weight:600;color:var(--mist);background:none;border:none;border-bottom:2px solid transparent;transform:translateY(1px);}
+.tab.active{color:var(--navy);border-bottom-color:var(--coral);}
+.tab:hover:not(.active){color:var(--steel);}
+
+.view{display:none;}
+.view.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.grid-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px;}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;}
+.kpi .num{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;line-height:1;color:var(--navy);}
+.kpi .lbl{font-size:12px;color:var(--mist);margin-top:6px;font-weight:500;}
+.kpi .bar{height:5px;border-radius:3px;background:var(--surface-2);margin-top:10px;overflow:hidden;}
+.kpi .bar i{display:block;height:100%;background:var(--teal);border-radius:3px;}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;}
+.panel h2{font-size:15px;margin:0 0 14px;font-weight:600;color:var(--navy);}
+.panel h2 .n{color:var(--mist);font-weight:500;}
+
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.02em;}
+.b-plan{background:#E7EEF3;color:var(--steel);}
+.b-conf{background:#DFF4EF;color:var(--teal);}
+.b-comp{background:#DDEFE6;color:#16764A;}
+.b-repro{background:#FBE9D6;color:#B4720F;}
+.b-alta{background:#FBE2DD;color:var(--coral);}
+.b-media{background:#FDF1DA;color:#A8710C;}
+.b-baja{background:#E7EEF3;color:var(--steel);}
+
+.week-block{margin-bottom:20px;}
+.week-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+.week-head h3{font-size:14px;margin:0;color:var(--navy);}
+.week-head span{font-size:11.5px;color:var(--mist);}
+.session-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+.session-card{border:1px solid var(--line);border-radius:9px;padding:13px 14px;background:var(--surface);transition:box-shadow .15s;}
+.session-card:hover{box-shadow:0 4px 14px rgba(11,37,69,.08);cursor:pointer;}
+.session-card .course{font-weight:600;font-size:13.5px;color:var(--ink);margin-bottom:4px;}
+.session-card .meta{font-size:11.5px;color:var(--mist);line-height:1.6;}
+.session-card .meta b{color:var(--steel);}
+.session-card .badges{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+
+table{width:100%;border-collapse:collapse;font-size:12.8px;}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mist);border-bottom:1px solid var(--line);padding:6px 8px;font-weight:600;}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.row-btn{background:none;border:none;color:var(--steel);font-size:12px;font-weight:600;padding:2px 4px;}
+.row-btn.del{color:var(--coral);}
+
+.btn{background:var(--navy);color:#fff;border:none;border-radius:7px;padding:9px 16px;font-size:12.8px;font-weight:600;}
+.btn:hover{background:#122F52;}
+.btn.ghost{background:none;color:var(--steel);border:1px solid var(--line);}
+.btn.ghost:hover{background:var(--surface-2);}
+.btn.sm{padding:6px 11px;font-size:12px;}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+select,input{font-family:'Inter';font-size:12.8px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);}
+
+.overlay{position:fixed;inset:0;background:rgba(11,20,29,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:22px 24px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;}
+.modal h3{margin:0 0 14px;font-size:16px;color:var(--navy);}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--mist);margin-bottom:5px;}
+.field input,.field select,.field textarea{width:100%;}
+.field textarea{resize:vertical;min-height:56px;font-family:'Inter';}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+
+.empty{text-align:center;padding:30px 10px;color:var(--mist);font-size:13px;}
+.footnote{font-size:11.5px;color:var(--mist);margin-top:6px;line-height:1.6;}
+.pill-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.pill{background:var(--surface-2);border-radius:16px;padding:3px 10px;font-size:11px;color:var(--steel);}
+
+/* ---- Fuente de datos ---- */
+.ds-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;}
+.ds-badge.sheets{background:rgba(30,156,137,.18);color:#7FE0CC;}
+.ds-badge.claude{background:rgba(143,180,209,.18);color:#8FB4D1;}
+.ds-badge.local{background:rgba(232,160,61,.2);color:#F4C98A;}
+.ds-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.ds-configbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#EAF1F5;border-radius:7px;padding:5px 12px;font-size:11.5px;font-weight:600;}
+.ds-configbtn:hover{background:rgba(255,255,255,.16);}
+.ds-note{font-size:11px;color:#8FA6B2;}
+
+/* ---- Material de capacitación ---- */
+.material-layout{display:flex;gap:18px;min-height:520px;}
+.material-sidebar{width:270px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 10px;overflow-y:auto;max-height:720px;}
+.material-search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;margin-bottom:10px;}
+.area-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mist);font-weight:700;margin:14px 8px 6px;}
+.course-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;}
+.course-item:hover{background:var(--surface-2);}
+.course-item.active{background:#E7EEF3;}
+.course-badge{width:28px;height:28px;border-radius:7px;background:var(--steel);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-family:'Space Grotesk';}
+.course-item.done .course-badge{background:var(--teal);}
+.course-name{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3;}
+.course-progress-mini{font-size:10.5px;color:var(--mist);}
+.material-main{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 26px;overflow-y:auto;max-height:720px;}
+.progress-bar-wrap{background:var(--surface-2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:18px;}
+.progress-bar-fill{background:var(--teal);height:100%;border-radius:6px;transition:width .25s;}
+.progress-label{font-size:11.5px;color:var(--mist);margin-bottom:6px;font-weight:600;}
+.tema-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.tema-check{width:20px;height:20px;flex:none;border-radius:5px;border:2px solid var(--line);margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:#fff;}
+.tema-check.checked{background:var(--teal);border-color:var(--teal);}
+.tema-body h4{margin:0 0 4px;font-size:14px;color:var(--ink);}
+.tema-body p{margin:0;font-size:12.8px;color:var(--mist);line-height:1.55;}
+.reset-link{font-size:11px;color:var(--coral);background:none;border:none;text-decoration:underline;padding:0;margin-top:18px;}
+@media(max-width:820px){.material-layout{flex-direction:column;}.material-sidebar{width:100%;max-height:220px;}}
+
+/* ---- Mini calendario estilo Windows ---- */
+.mini-cal{background:#20262E;border-radius:10px;padding:14px 14px 10px;width:230px;color:#fff;box-shadow:0 6px 18px rgba(11,37,69,.18);}
+.mc-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center;}
+.mc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.mc-head{margin-bottom:4px;}
+.mc-wd{font-size:10px;color:#8FA6B2;text-align:center;font-weight:600;}
+.mc-day{font-size:11.5px;text-align:center;padding:5px 0;border-radius:50%;color:#D7E4EC;}
+.mc-out{visibility:hidden;}
+.mc-hl-cap{background:var(--teal);color:#fff;font-weight:700;}
+.mc-hl-prac{background:var(--amber);color:#20262E;font-weight:700;}
+.mc-legend{display:flex;gap:12px;margin-top:8px;font-size:10.5px;color:var(--mist);flex-wrap:wrap;}
+.mc-legend span{display:flex;align-items:center;gap:5px;}
+.mc-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+/* ---- Códigos QR ---- */
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.qr-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center;}
+.qr-card canvas{margin:0 auto 10px;border-radius:8px;}
+.qr-card .qc-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.qr-card .qc-meta{font-size:11px;color:var(--mist);margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <p class="eyebrow">TABSA · Implementación SAP Business One</p>
+    <h1>Bitácora de Capacitación</h1>
+    <p>Carta de navegación del entrenamiento de usuarios hacia la salida en vivo. Capacitación oficial en agosto (Omar Pineda) y prácticas usuarias de repaso en septiembre, dictadas por cada key user.</p>
+    <div class="route-wrap"><div class="route-today" id="routeToday"></div><div class="route" id="route"></div></div>
+    <div id="dataSourceBar" style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="tabs" id="tabs"></div>
+
+  <div class="view active" id="view-dashboard"></div>
+  <div class="view" id="view-calendario"></div>
+  <div class="view" id="view-cursos"></div>
+  <div class="view" id="view-participantes"></div>
+  <div class="view" id="view-material"></div>
+  <div class="view" id="view-refuerzos"></div>
+  <div class="view" id="view-materiales"></div>
+  <div class="view" id="view-qr"></div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modalBody"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script>
+const STORE_KEY = 'tabsa_training_data_v3';
+const PROGRESS_KEY = 'sap_b1_training_progress';
+const SHEETS_URL_KEY = 'tabsa_sheets_api_url';
+const TABS = [
+  {id:'dashboard', label:'Panel de control'},
+  {id:'calendario', label:'Calendario'},
+  {id:'cursos', label:'Cursos'},
+  {id:'participantes', label:'Participantes'},
+  {id:'material', label:'Material de Capacitación'},
+  {id:'refuerzos', label:'Refuerzos y replanificación'},
+  {id:'materiales', label:'Materiales'},
+  {id:'qr', label:'Códigos QR'},
+];
+
+function uid(p){return p+'_'+Math.random().toString(36).slice(2,9);}
+
+const DEFAULT_DATA = {"courses": [{"id": "licencia", "nombre": "Licencia", "area": "Sistema", "contenido": "Profesional, CRM, Logistica, Financiera", "duracion": "Por definir", "modalidad": "Por definir", "sala": "Por definir", "instructorAgosto": "Por definir", "instructorSeptiembre": "Por definir", "responsable": "Por definir", "criticidad": "Media", "audiencia": "Sin audiencia definida todavía (módulo pendiente).", "asuncion": "", "objetivoMaterial": "Introducción general a los tipos de licencia de SAP Business One y su asignación por usuario.", "temas": []}, {"id": "admin_sistema", "nombre": "Administración del sistema", "area": "Sistema y Maestros", "contenido": "Menú superior, Botones menú, Dashboard, Administración de Usuarios, Modelo Configuración IU, Licencias, Autorizaciones, Introducción a consultas, Administración de aprobaciones", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Francisco Campusano Pérez", "responsable": "Josefina Descourvieres Escobar, Lorena Riquelme Gallardo", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Lorena Riquelme Gallardo (Soporte TI); Claudio Cumicheo Saldivia (Soporte TI); Francisco Campusano Pérez (Jefe TI)", "asuncion": "", "objetivoMaterial": "Conocer la navegación general de SAP B1 y las herramientas de administración de usuarios, permisos y aprobaciones.", "temas": [{"t": "Menú superior", "d": ""}, {"t": "Botones menú", "d": ""}, {"t": "Dashboard", "d": ""}, {"t": "Administración de Usuarios", "d": ""}, {"t": "Modelo Configuración IU", "d": ""}, {"t": "Licencias", "d": ""}, {"t": "Autorizaciones", "d": ""}, {"t": "Introducción a consultas", "d": ""}, {"t": "Administración de aprobaciones", "d": ""}]}, {"id": "maestros", "nombre": "Maestros", "area": "Sistema y Maestros", "contenido": "Clientes, Proveedores, Artículos, Grupos de UM, Catálogo de proveedores, Artículos alternativos", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Carolina Miranda Armijo", "responsable": "Josefina Descourvieres Escobar, Juan Mauricio Eujenio Águila", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Juan Mauricio Eujenio Águila (Jefe Facturación y Cobranzas); Massiel Álvarez Santander (Analista Contable); Bárbara Soto Ruiz (Analista Contable); Carolina Miranda Armijo (Jefe Adquisiciones); Christian Velásquez Díaz (Administrativo Adquisiciones); Alexander Aguilar Paredes (Encargado de Bodega)", "asuncion": "Módulo transversal. Se asignó a Carolina Miranda (Adquisiciones) — validar.", "objetivoMaterial": "Administrar correctamente las fichas maestras base del sistema: clientes, proveedores y artículos.", "temas": [{"t": "Creación de clientes", "d": ""}, {"t": "Creación de proveedores", "d": ""}, {"t": "Creación de artículos", "d": ""}, {"t": "Creación de grupos de UM", "d": ""}, {"t": "Creación de catálogo de proveedores", "d": ""}, {"t": "Creación de artículos alternativos", "d": ""}]}, {"id": "compras", "nombre": "Compras", "area": "Compras", "contenido": "Pedido (SAP B1), Entrada de mcías. (SAP B1), Devoluciones a Proveedores, Informes de Compra, Acuerdo global, Flujo de aprobaciones", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Carolina Miranda Armijo", "responsable": "Josefina Descourvieres Escobar, Carolina Miranda Armijo", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Carolina Miranda Armijo (Jefe Adquisiciones); Christian Velásquez Díaz (Administrativo Adquisiciones); Rodrigo Guarategua Aqueveque (Administrativo Adquisiciones); Rosaura Uchuarez Matamoros (Administrativo Adquisiciones); Alexander Aguilar Paredes (Encargado de Bodega)", "asuncion": "", "objetivoMaterial": "Dominar el ciclo completo de compras, desde el pedido hasta la recepción, devoluciones y acuerdos globales.", "temas": [{"t": "Pedido desde solicitud de Portal integrada a SAP", "d": ""}, {"t": "Validación de stock disponible antes de comprar", "d": ""}, {"t": "Recepciones parciales y cantidades pendientes", "d": ""}, {"t": "Recepción en almacén de transición o consumo directo", "d": ""}, {"t": "Devolución a proveedor y documentos abiertos", "d": ""}, {"t": "Acuerdos globales: uso, vigencia, saldo y cierre", "d": ""}, {"t": "Seguimiento de pedidos, recepciones y cantidades pendientes", "d": ""}, {"t": "Informes principales y trazabilidad documental", "d": ""}]}, {"id": "inventario", "nombre": "Inventario", "area": "Operaciones", "contenido": "Entradas de mcías., Salidas de mcías., Solicitud Traslado, Traslados entre bodegas, Toma Inventario, Informes de Inventario", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Alexander Aguilar Paredes", "responsable": "Josefina Descourvieres Escobar, Carolina Miranda Armijo", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Carolina Miranda Armijo (Jefe Adquisiciones); Christian Velásquez Díaz (Administrativo Adquisiciones); Rodrigo Guarategua Aqueveque (Administrativo Adquisiciones); Rosaura Uchuarez Matamoros (Administrativo Adquisiciones); Alexander Aguilar Paredes (Encargado de Bodega)", "asuncion": "Se eligió a Alexander Aguilar (Encargado de Bodega) sobre Carolina Miranda — validar.", "objetivoMaterial": "Administrar entradas, salidas, traslados y valorización del inventario de TABSA.", "temas": [{"t": "Consulta de stock por almacén", "d": ""}, {"t": "Entrada de mercancías no asociadas a pedidos", "d": ""}, {"t": "Salida de mercancías", "d": ""}, {"t": "Salida de mercancías originada desde Desarrollo Mantenimiento", "d": ""}, {"t": "Intento de salida sin stock y control de stock negativo", "d": ""}, {"t": "Transferencias entre almacenes", "d": ""}, {"t": "Ajustes de entrada o salida no asociados a compra/venta", "d": ""}, {"t": "Toma de inventario con y sin diferencias", "d": ""}, {"t": "Informes de inventario", "d": ""}]}, {"id": "proveedores", "nombre": "Proveedores", "area": "Compras", "contenido": "Add on recepción:, Recepción y gestión de facturas (add-on), Movimientos fuera de add-on:, DTEs no electrónicos (facturas, N/C, N/D), Factura de Proveedores Servicio, N/C de Proveedores Servicio, N/D de Proveedores Servicio, Factura de reserva (SAP B1), Precio de Entrega (SAP B1), Ingreso DI (SAP B1), Carpeta de importación, Libro legal de compras y honorarios", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Massiel Álvarez Santander", "responsable": "Josefina Descourvieres Escobar, Massiel Álvarez Santander", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Massiel Álvarez Santander (Analista Contable); Bárbara Soto Ruiz (Analista Contable); Constanza Toledo Guajardo (Asistente Administrativo); Freddy Soto Velásteguí (Analista Contable); Teresa Oyarzo Durán (Analista Contable); José Luis Leiva Galindo (Asistente Administrativo)", "asuncion": "Módulo nuevo, sin un jefe claro en la nómina asistente. Se asignó a Massiel Álvarez (dueña funcional de Factura de Proveedores) — validar.", "objetivoMaterial": "Gestionar la recepción y el registro de facturas de proveedores, dentro y fuera del add-on, y sus libros legales.", "temas": [{"t": "Add on: Recepción y revisión de DTE", "d": ""}, {"t": "Add on: Creación de socio de negocios", "d": ""}, {"t": "Add on: Integración de DTE preliminar", "d": ""}, {"t": "Add on: Integracion de DTE con pedido y entrada de mercancías", "d": ""}, {"t": "Add on: Integración de DTE de servicio", "d": ""}, {"t": "Add on: Integración de nota de crédito", "d": ""}, {"t": "Registro de facturas fuera de add on: facturas de servicio con múltiples lineas, facturas de régimen especial, SRF, Zona Franca", "d": ""}, {"t": "Registro de notas de crédito totales o parciales fuera de add on", "d": ""}, {"t": "Caracterización tributaria de documentos", "d": ""}, {"t": "Registro de invoices y gastos asociados", "d": ""}, {"t": "Libro legal de compras, honorarios  y libro de compras no electrónico", "d": ""}]}, {"id": "mantenimiento", "nombre": "Mantenimiento", "area": "Mantenimiento", "contenido": "Maestro de equipos, Consumos, Orden de trabajo, Gestión de parametrizaciones, Alertas, Reportería", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Genaro González Melipillán", "responsable": "Josefina Descourvieres Escobar, Genaro González Melipillán", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Genaro González Melipillán (Ingeniero Planificador); Marby Vargas Mancilla (Asistente Planificación Mantenimiento); Edmundo Villarroel Legues (Gerente Mantenimiento); Héctor Gonzalez (Jefe de Taller — validar área); Marco Gallardo Avílez (Analista de Mantenimiento); Franklin Mell (Mecánico); Pablo Sierpe (Superintendente de Naves — validar área); Luis Leiva (Superintendente de Naves — validar (¿Luis Alfredo Leiva Aravena?)); Isaías Samit (Superintendente de Naves — validar área)", "asuncion": "Se eligió a Genaro González (dueño funcional) sobre Edmundo Villarroel (Gerente) — validar.", "objetivoMaterial": "Gestionar el maestro de equipos, las órdenes de trabajo y las alertas de mantenimiento.", "temas": [{"t": "Creación de OTI desde formulario web o directamente en SAP", "d": ""}, {"t": "Gestión de OTI en plantilla", "d": ""}, {"t": "Solicitud de salida materiales desde OT", "d": ""}, {"t": "Solicitud de compra por materiales o servicios desde OT", "d": ""}, {"t": "Cierre con datos obligatorios, costos y solución aplicada", "d": ""}, {"t": "Histórico del equipo", "d": ""}, {"t": "RDM, horómetros, combustible, agua y lubricantes", "d": ""}, {"t": "Gestión de overhaul y carenas, y relación con activo fijo", "d": ""}, {"t": "Creación de equipos", "d": ""}, {"t": "Sincronización entre vistas y reportes de mantenimiento", "d": ""}]}, {"id": "contabilidad", "nombre": "Contabilidad", "area": "Finanzas", "contenido": "Plan de Cuentas, Asientos, Centro de Costo, Plantillas de contabilización, Contabilizaciones Periodicas, Reconciliación Interna, Revalorización Inventario, Tratar plan de cuentas, Modelos de informes financieros, Libros legales, Reportería", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Julieta Alvarado Gallardo", "responsable": "Josefina Descourvieres Escobar, Julieta Alvarado Gallardo", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Julieta Alvarado Gallardo (Jefe Contabilidad); Massiel Álvarez Santander (Analista Contable); Freddy Soto Velásteguí (Analista Contable); Ricardo Gomez (Gerente de Administración y Finanzas)", "asuncion": "", "objetivoMaterial": "Manejar el plan de cuentas, asientos, centros de costo, reportería contable y libros legales.", "temas": [{"t": "Asientos manuales: Contabilización de amortizaciones, seguros, intereses/gastos financieros, movimientos de empresas relacionadas", "d": ""}, {"t": "Asientos masivos vía DTW: provisiones de ingresos, provisiones de costos, provisiones de gastos, centralización de remuneraciones, reclasificaciones", "d": ""}, {"t": "Reconciliaciones internas de cuentas de mayor", "d": ""}, {"t": "Diferencias de cambio", "d": ""}, {"t": "Revalorización Inventario", "d": ""}, {"t": "Libro mayor, libro diario, balance e informes financieros", "d": ""}]}, {"id": "activo_fijo", "nombre": "Activo Fijo", "area": "Finanzas", "contenido": "Maestro de AF, Transacciones de compra y venta, Baja de AF, NC de AF, Traspaso de valor de AF, Ejecución de amortización mensual, Corrección monetaria de AF, Reportería", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Julieta Alvarado Gallardo", "responsable": "Josefina Descourvieres Escobar, Julieta Alvarado Gallardo", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Julieta Alvarado Gallardo (Jefe Contabilidad); Freddy Soto Velásteguí (Analista Contable); Ricardo Gomez (Gerente de Administración y Finanzas)", "asuncion": "Se eligió a Julieta Alvarado (Jefe Contabilidad) sobre Fabiana Alvarado — validar.", "objetivoMaterial": "Administrar el ciclo de vida completo de los activos fijos, incluyendo la amortización mensual.", "temas": [{"t": "Alta y capitalización desde automática y manual", "d": ""}, {"t": "Vida útil y clases de activo fijo", "d": ""}, {"t": "Ejecución de amortización mensual", "d": ""}, {"t": "Corrección monetaria de AF", "d": ""}, {"t": "Baja por venta, daño u obsolescencia", "d": ""}, {"t": "Obras en curso y capitalización al finalizar", "d": ""}, {"t": "Revalorización o disminución del valor libro", "d": ""}, {"t": "Modificación de vida útil", "d": ""}, {"t": "Reportería", "d": ""}]}, {"id": "ventas", "nombre": "Ventas", "area": "Comercial", "contenido": "Factura de clientes (Integración), Boletas (Integración), Notas de crédito (Integración), Notas de débito (Integración), Libro legal de ventas, Reportería", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Juan Mauricio Eujenio Águila", "responsable": "Josefina Descourvieres Escobar, Juan Mauricio Eujenio Águila", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Juan Mauricio Eujenio Águila (Jefe Facturación y Cobranzas); Cynthia Cornejo Droguete (Analista Facturación); Marisol Oyarzún Díaz (Administrativo Facturación); Roberto Vera Bórquez (Encargado Cobranza); Karen Mansilla Vidal (Administrativo Facturación); Pablo Velásquez Miranda (Administrativo Facturación); Catalina Filipich Villagrán (Administrativo Facturación); Francisco Javier Miranda Rodríguez (Ingeniero Software Senior)", "asuncion": "", "objetivoMaterial": "Comprender el flujo de documentos de venta, integrados y generados directamente en SAP B1.", "temas": [{"t": "Libro de ventas", "d": ""}, {"t": "Estadísticas de venta por período, producto y centro de costo", "d": ""}, {"t": "Seguimiento de documentos por RUT o número de folio", "d": ""}, {"t": "Corrección de documentos con diferencias al integrar", "d": ""}, {"t": "Cuentas por cobrar, antigüedad de saldos", "d": ""}]}, {"id": "control_gestion", "nombre": "Control de Gestión", "area": "Finanzas", "contenido": "Presupuesto, Modelos de informes financieros, Reportería", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Alejandro Méndez Ampuero", "responsable": "Josefina Descourvieres Escobar, Alejandro Méndez Ampuero", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Alejandro Méndez Ampuero (Jefe Control de Gestión); Gustavo Zimmermann Lagos (Encargado Control de Gestión); Priscilla Vera Barrientos (Analista Control de Gestión); Ricardo Gomez (Gerente de Administración y Finanzas)", "asuncion": "", "objetivoMaterial": "Cargar y hacer seguimiento del presupuesto por centro de costo, comparándolo contra el real.", "temas": [{"t": "Carga y consulta de presupuesto por cuenta y dimensiones", "d": ""}, {"t": "Control presupuestario y comparación con real", "d": ""}, {"t": "Revisión de movimientos por nave y área de negocio vía libro mayor", "d": ""}, {"t": "Reportes de deudores y análisis de saldos", "d": ""}, {"t": "Detalle de ventas y análisis por producto", "d": ""}, {"t": "Consulta flujo de caja, balance y EERR consolidados", "d": ""}, {"t": "Modelos de informes financieros", "d": ""}]}, {"id": "vistas_analiticas", "nombre": "Vistas analíticas", "area": "Analítica", "contenido": "Modelamiento Analítico, Vista Atributos, Vista Analítica, Vista Calculada, Publicar en Service Layer", "duracion": "4 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Alejandro Méndez Ampuero", "responsable": "Josefina Descourvieres Escobar, Alejandro Méndez Ampuero", "criticidad": "Media", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Alejandro Méndez Ampuero (Jefe Control de Gestión); Gustavo Zimmermann Lagos (Encargado Control de Gestión); Priscilla Vera Barrientos (Analista Control de Gestión); Juan Mauricio Eujenio Águila (Jefe Facturación y Cobranzas); Cynthia Cornejo Droguete (Analista Facturación); Genaro González Melipillán (Ingeniero Planificador); Marby Vargas Mancilla (Asistente Planificación Mantenimiento); Ricardo Gomez (Gerente de Administración y Finanzas)", "asuncion": "Ya no asiste Francisco Campusano (TI); se reasignó a Alejandro Méndez (Control de Gestión, el más senior presente) — validar.", "objetivoMaterial": "Construir vistas analíticas sobre SAP HANA y publicarlas para su consumo en Power BI.", "temas": [{"t": "Acceso a las vistas entregadas.", "d": ""}, {"t": "Aplicación de filtros y parámetros.", "d": ""}, {"t": "Consulta y lectura de resultados.", "d": ""}, {"t": "Navegación al detalle.", "d": ""}, {"t": "Uso de las vistas prioritarias de TABSA.", "d": ""}]}, {"id": "gestion_bancos", "nombre": "Gestión Bancos", "area": "Finanzas", "contenido": "Pagos recibidos (Integración), Depósitos (SAP), Pagos efectuados (SAP), Pagos Masivos (SAP), Conciliación bancaria (SAP), Host to host BCI, Cartolas y nóminas add-on, Reportería", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Luis Fabián Méndez Vargas", "responsable": "Josefina Descourvieres Escobar, Luis Fabián Méndez Vargas", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP); Luis Fabián Méndez Vargas (Jefe de Tesorería); Jessica Caihuan Salazar (Administrativo Tesorería); Karla Mansilla Vidal (Administrativo Tesorería); Teresa Oyarzo Durán (Analista Contable); Roberto Vera Bórquez (Encargado Cobranza); Ricardo Gomez (Gerente de Administración y Finanzas)", "asuncion": "", "objetivoMaterial": "Gestionar pagos, depósitos, conciliación bancaria y la integración con el banco BCI.", "temas": [{"t": "Pagos recibidos contado: efectivo, transferencia, tarjetas, cheques", "d": ""}, {"t": "Pagos recibidos clientes crédito", "d": ""}, {"t": "Pagos efectuados y anticipos a proveedores", "d": ""}, {"t": "Cheques emitidos e impresión", "d": ""}, {"t": "Asistente de pagos", "d": ""}, {"t": "Nómina bancaria y Host to Host BCI", "d": ""}, {"t": "Cartolas y conciliación bancaria", "d": ""}, {"t": "Conciliación de pagos Transbank, comisiones y diferencias", "d": ""}, {"t": "Rendiciones, fondos por rendir y fondos fijos", "d": ""}, {"t": "Devoluciones a clientes, boletas de garantía y otros pagos", "d": ""}, {"t": "Contabilización de inversiones", "d": ""}, {"t": "Flujo de caja", "d": ""}]}, {"id": "portal_compras", "nombre": "Portal de compras/Aprobación pedidos SAP", "area": "Compras", "contenido": "Ingreso al Portal de Compras, Creación de solicitud de comra, Seguimiento de solicitud, Aprobación/rechazo de solicitud, Ingreso a SAP, Revisión de pedidos por aprobar, Aprobación y rechazo de pedido", "duracion": "8 hrs.", "modalidad": "Presencial", "sala": "Presencial — TABSA (sala física por confirmar)", "instructorAgosto": "Omar Pineda", "instructorSeptiembre": "Por definir", "responsable": "Josefina Descourvieres Escobar", "criticidad": "Alta", "audiencia": "Asisten: Josefina Descourvieres Escobar (Jefe de Proyectos ERP) Audiencia transversal masiva (aprobadores/solicitantes) — bloques horarios y nómina aún por definir.", "asuncion": "Audiencia transversal masiva sin nómina ('Capacitación transversal', 'Bloques horarios por definir'). No se generó ronda de práctica usuaria por falta de nombres.", "objetivoMaterial": "Capacitación masiva y transversal para solicitar y aprobar compras desde el Portal de Compras y SAP B1.", "temas": [{"t": "Ingreso al Portal de Compras", "d": ""}, {"t": "Creación de solicitud de compra", "d": ""}, {"t": "Selección de artículos", "d": ""}, {"t": "Información obligatoria: cantidades, dimensiones", "d": ""}, {"t": "Envío para aprobación", "d": ""}, {"t": "Consulta del estado de la solicitud de compra", "d": ""}, {"t": "Aprobación y rechazo de la solicitud de compra", "d": ""}, {"t": "Ingreso a SAP", "d": ""}, {"t": "Consulta de pedidos pendientes de aprobación del usuario aprobador", "d": ""}, {"t": "Revisión de pedido", "d": ""}, {"t": "Aprobación y rechazo de pedido", "d": ""}]}], "sessions": [{"id": "S01", "courseId": "licencia", "tipo": "Capacitación", "subtitulo": null, "semana": "Por definir", "fecha": null, "hora": "Por definir", "sala": "Por definir", "instructor": "Por definir", "estado": "Planificado", "inscritos": 0, "asistieron": 0}, {"id": "S02", "courseId": "admin_sistema", "tipo": "Capacitación", "subtitulo": null, "semana": "31 de ago", "fecha": "2026-08-31", "hora": "09:00 - 12:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 4, "asistieron": 0}, {"id": "S03", "courseId": "admin_sistema", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "21 de sep", "fecha": "2026-09-21", "hora": "09:00 - 13:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Francisco Campusano Pérez", "estado": "Planificado", "inscritos": 3, "asistieron": 0}, {"id": "S04", "courseId": "maestros", "tipo": "Capacitación", "subtitulo": null, "semana": "31 de ago", "fecha": "2026-08-31", "hora": "14:30 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 7, "asistieron": 0}, {"id": "S05", "courseId": "maestros", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "21 de sep", "fecha": "2026-09-21", "hora": "14:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Carolina Miranda Armijo", "estado": "Planificado", "inscritos": 6, "asistieron": 0}, {"id": "S06", "courseId": "compras", "tipo": "Capacitación", "subtitulo": null, "semana": "1 de sep", "fecha": "2026-09-01", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 6, "asistieron": 0}, {"id": "S07", "courseId": "compras", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "22 de sep", "fecha": "2026-09-22", "hora": "09:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Carolina Miranda Armijo", "estado": "Planificado", "inscritos": 5, "asistieron": 0}, {"id": "S08", "courseId": "inventario", "tipo": "Capacitación", "subtitulo": null, "semana": "2 de sep", "fecha": "2026-09-02", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 6, "asistieron": 0}, {"id": "S09", "courseId": "inventario", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "23 de sep", "fecha": "2026-09-23", "hora": "09:00 - 13:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Alexander Aguilar Paredes", "estado": "Planificado", "inscritos": 5, "asistieron": 0}, {"id": "S10", "courseId": "proveedores", "tipo": "Capacitación", "subtitulo": null, "semana": "3 de sep", "fecha": "2026-09-03", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 7, "asistieron": 0}, {"id": "S11", "courseId": "proveedores", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "23 de sep", "fecha": "2026-09-23", "hora": "14:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Massiel Álvarez Santander", "estado": "Planificado", "inscritos": 6, "asistieron": 0}, {"id": "S12", "courseId": "mantenimiento", "tipo": "Capacitación", "subtitulo": null, "semana": "4 de sep", "fecha": "2026-09-04", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 10, "asistieron": 0}, {"id": "S13", "courseId": "mantenimiento", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "24 de sep", "fecha": "2026-09-24", "hora": "09:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Genaro González Melipillán", "estado": "Planificado", "inscritos": 9, "asistieron": 0}, {"id": "S14", "courseId": "contabilidad", "tipo": "Capacitación", "subtitulo": null, "semana": "7 de sep", "fecha": "2026-09-07", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 5, "asistieron": 0}, {"id": "S15", "courseId": "contabilidad", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "25 de sep", "fecha": "2026-09-25", "hora": "09:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Julieta Alvarado Gallardo", "estado": "Planificado", "inscritos": 4, "asistieron": 0}, {"id": "S16", "courseId": "activo_fijo", "tipo": "Capacitación", "subtitulo": null, "semana": "8 de sep", "fecha": "2026-09-08", "hora": "09:00 - 12:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 4, "asistieron": 0}, {"id": "S17", "courseId": "activo_fijo", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "28 de sep", "fecha": "2026-09-28", "hora": "09:00 - 13:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Julieta Alvarado Gallardo", "estado": "Planificado", "inscritos": 3, "asistieron": 0}, {"id": "S18", "courseId": "ventas", "tipo": "Capacitación", "subtitulo": null, "semana": "8 de sep", "fecha": "2026-09-08", "hora": "14:30 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 9, "asistieron": 0}, {"id": "S19", "courseId": "ventas", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "28 de sep", "fecha": "2026-09-28", "hora": "14:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Juan Mauricio Eujenio Águila", "estado": "Planificado", "inscritos": 8, "asistieron": 0}, {"id": "S20", "courseId": "control_gestion", "tipo": "Capacitación", "subtitulo": null, "semana": "9 de sep", "fecha": "2026-09-09", "hora": "09:00 - 12:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 5, "asistieron": 0}, {"id": "S21", "courseId": "control_gestion", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "29 de sep", "fecha": "2026-09-29", "hora": "09:00 - 13:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Alejandro Méndez Ampuero", "estado": "Planificado", "inscritos": 4, "asistieron": 0}, {"id": "S22", "courseId": "vistas_analiticas", "tipo": "Capacitación", "subtitulo": null, "semana": "9 de sep", "fecha": "2026-09-09", "hora": "14:30 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 9, "asistieron": 0}, {"id": "S23", "courseId": "vistas_analiticas", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "29 de sep", "fecha": "2026-09-29", "hora": "14:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Alejandro Méndez Ampuero", "estado": "Planificado", "inscritos": 8, "asistieron": 0}, {"id": "S24", "courseId": "gestion_bancos", "tipo": "Capacitación", "subtitulo": null, "semana": "10 de sep", "fecha": "2026-09-10", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 7, "asistieron": 0}, {"id": "S25", "courseId": "gestion_bancos", "tipo": "Práctica Usuaria", "subtitulo": "Prácticas usuarias", "semana": "30 de sep", "fecha": "2026-09-30", "hora": "09:00 - 18:00 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Luis Fabián Méndez Vargas", "estado": "Planificado", "inscritos": 6, "asistieron": 0}, {"id": "S26", "courseId": "portal_compras", "tipo": "Capacitación", "subtitulo": null, "semana": "11 de sep", "fecha": "2026-09-11", "hora": "09:00 - 18:30 hrs.", "sala": "Presencial — TABSA (sala física por confirmar)", "instructor": "Omar Pineda", "estado": "Planificado", "inscritos": 1, "asistieron": 0}], "participants": [{"id": "p_1", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "admin_sistema", "sessionId": "S02", "asistencia": "Pendiente"}, {"id": "p_2", "nombre": "Lorena Riquelme Gallardo", "area": "TIC / Soporte TI", "courseId": "admin_sistema", "sessionId": "S02", "asistencia": "Pendiente"}, {"id": "p_3", "nombre": "Claudio Cumicheo Saldivia", "area": "TIC / Soporte TI", "courseId": "admin_sistema", "sessionId": "S02", "asistencia": "Pendiente"}, {"id": "p_4", "nombre": "Francisco Campusano Pérez", "area": "TIC / Jefe TI", "courseId": "admin_sistema", "sessionId": "S02", "asistencia": "Pendiente"}, {"id": "p_5", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "admin_sistema", "sessionId": "S03", "asistencia": "Pendiente"}, {"id": "p_6", "nombre": "Lorena Riquelme Gallardo", "area": "TIC / Soporte TI", "courseId": "admin_sistema", "sessionId": "S03", "asistencia": "Pendiente"}, {"id": "p_7", "nombre": "Claudio Cumicheo Saldivia", "area": "TIC / Soporte TI", "courseId": "admin_sistema", "sessionId": "S03", "asistencia": "Pendiente"}, {"id": "p_8", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_9", "nombre": "Juan Mauricio Eujenio Águila", "area": "Facturación y Cobranza / Jefe Facturación y Cobranzas", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_10", "nombre": "Massiel Álvarez Santander", "area": "Contabilidad / Analista Contable", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_11", "nombre": "Bárbara Soto Ruiz", "area": "Contabilidad / Analista Contable", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_12", "nombre": "Carolina Miranda Armijo", "area": "Adquisiciones / Jefe Adquisiciones", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_13", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_14", "nombre": "Alexander Aguilar Paredes", "area": "Bodega / Encargado de Bodega", "courseId": "maestros", "sessionId": "S04", "asistencia": "Pendiente"}, {"id": "p_15", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_16", "nombre": "Juan Mauricio Eujenio Águila", "area": "Facturación y Cobranza / Jefe Facturación y Cobranzas", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_17", "nombre": "Massiel Álvarez Santander", "area": "Contabilidad / Analista Contable", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_18", "nombre": "Bárbara Soto Ruiz", "area": "Contabilidad / Analista Contable", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_19", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_20", "nombre": "Alexander Aguilar Paredes", "area": "Bodega / Encargado de Bodega", "courseId": "maestros", "sessionId": "S05", "asistencia": "Pendiente"}, {"id": "p_21", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_22", "nombre": "Carolina Miranda Armijo", "area": "Adquisiciones / Jefe Adquisiciones", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_23", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_24", "nombre": "Rodrigo Guarategua Aqueveque", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_25", "nombre": "Rosaura Uchuarez Matamoros", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_26", "nombre": "Alexander Aguilar Paredes", "area": "Bodega / Encargado de Bodega", "courseId": "compras", "sessionId": "S06", "asistencia": "Pendiente"}, {"id": "p_27", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "compras", "sessionId": "S07", "asistencia": "Pendiente"}, {"id": "p_28", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S07", "asistencia": "Pendiente"}, {"id": "p_29", "nombre": "Rodrigo Guarategua Aqueveque", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S07", "asistencia": "Pendiente"}, {"id": "p_30", "nombre": "Rosaura Uchuarez Matamoros", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "compras", "sessionId": "S07", "asistencia": "Pendiente"}, {"id": "p_31", "nombre": "Alexander Aguilar Paredes", "area": "Bodega / Encargado de Bodega", "courseId": "compras", "sessionId": "S07", "asistencia": "Pendiente"}, {"id": "p_32", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_33", "nombre": "Carolina Miranda Armijo", "area": "Adquisiciones / Jefe Adquisiciones", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_34", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_35", "nombre": "Rodrigo Guarategua Aqueveque", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_36", "nombre": "Rosaura Uchuarez Matamoros", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_37", "nombre": "Alexander Aguilar Paredes", "area": "Bodega / Encargado de Bodega", "courseId": "inventario", "sessionId": "S08", "asistencia": "Pendiente"}, {"id": "p_38", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "inventario", "sessionId": "S09", "asistencia": "Pendiente"}, {"id": "p_39", "nombre": "Carolina Miranda Armijo", "area": "Adquisiciones / Jefe Adquisiciones", "courseId": "inventario", "sessionId": "S09", "asistencia": "Pendiente"}, {"id": "p_40", "nombre": "Christian Velásquez Díaz", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S09", "asistencia": "Pendiente"}, {"id": "p_41", "nombre": "Rodrigo Guarategua Aqueveque", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S09", "asistencia": "Pendiente"}, {"id": "p_42", "nombre": "Rosaura Uchuarez Matamoros", "area": "Adquisiciones / Administrativo Adquisiciones", "courseId": "inventario", "sessionId": "S09", "asistencia": "Pendiente"}, {"id": "p_43", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_44", "nombre": "Massiel Álvarez Santander", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_45", "nombre": "Bárbara Soto Ruiz", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_46", "nombre": "Constanza Toledo Guajardo", "area": "Contabilidad / Asistente Administrativo", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_47", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_48", "nombre": "Teresa Oyarzo Durán", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_49", "nombre": "José Luis Leiva Galindo", "area": "Contabilidad / Asistente Administrativo", "courseId": "proveedores", "sessionId": "S10", "asistencia": "Pendiente"}, {"id": "p_50", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_51", "nombre": "Bárbara Soto Ruiz", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_52", "nombre": "Constanza Toledo Guajardo", "area": "Contabilidad / Asistente Administrativo", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_53", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_54", "nombre": "Teresa Oyarzo Durán", "area": "Contabilidad / Analista Contable", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_55", "nombre": "José Luis Leiva Galindo", "area": "Contabilidad / Asistente Administrativo", "courseId": "proveedores", "sessionId": "S11", "asistencia": "Pendiente"}, {"id": "p_56", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_57", "nombre": "Genaro González Melipillán", "area": "Gerencia Mantenimiento / Ingeniero Planificador", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_58", "nombre": "Marby Vargas Mancilla", "area": "Gerencia Mantenimiento / Asistente Planificación Mantenimiento", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_59", "nombre": "Edmundo Villarroel Legues", "area": "Gerencia Mantenimiento / Gerente Mantenimiento", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_60", "nombre": "Héctor Gonzalez", "area": "Gerencia Mantenimiento / Jefe de Taller — validar área", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_61", "nombre": "Marco Gallardo Avílez", "area": "Gerencia Mantenimiento / Analista de Mantenimiento", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_62", "nombre": "Franklin Mell", "area": "Taller de Mecánico / Mecánico", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_63", "nombre": "Pablo Sierpe", "area": "Naves / Superintendente de Naves — validar área", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_64", "nombre": "Luis Leiva", "area": "Naves / Superintendente de Naves — validar (¿Luis Alfredo Leiva Aravena?)", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_65", "nombre": "Isaías Samit", "area": "Naves / Superintendente de Naves — validar área", "courseId": "mantenimiento", "sessionId": "S12", "asistencia": "Pendiente"}, {"id": "p_66", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_67", "nombre": "Marby Vargas Mancilla", "area": "Gerencia Mantenimiento / Asistente Planificación Mantenimiento", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_68", "nombre": "Edmundo Villarroel Legues", "area": "Gerencia Mantenimiento / Gerente Mantenimiento", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_69", "nombre": "Héctor Gonzalez", "area": "Gerencia Mantenimiento / Jefe de Taller — validar área", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_70", "nombre": "Marco Gallardo Avílez", "area": "Gerencia Mantenimiento / Analista de Mantenimiento", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_71", "nombre": "Franklin Mell", "area": "Taller de Mecánico / Mecánico", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_72", "nombre": "Pablo Sierpe", "area": "Naves / Superintendente de Naves — validar área", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_73", "nombre": "Luis Leiva", "area": "Naves / Superintendente de Naves — validar (¿Luis Alfredo Leiva Aravena?)", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_74", "nombre": "Isaías Samit", "area": "Naves / Superintendente de Naves — validar área", "courseId": "mantenimiento", "sessionId": "S13", "asistencia": "Pendiente"}, {"id": "p_75", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "contabilidad", "sessionId": "S14", "asistencia": "Pendiente"}, {"id": "p_76", "nombre": "Julieta Alvarado Gallardo", "area": "Contabilidad / Jefe Contabilidad", "courseId": "contabilidad", "sessionId": "S14", "asistencia": "Pendiente"}, {"id": "p_77", "nombre": "Massiel Álvarez Santander", "area": "Contabilidad / Analista Contable", "courseId": "contabilidad", "sessionId": "S14", "asistencia": "Pendiente"}, {"id": "p_78", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "contabilidad", "sessionId": "S14", "asistencia": "Pendiente"}, {"id": "p_79", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "contabilidad", "sessionId": "S14", "asistencia": "Pendiente"}, {"id": "p_80", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "contabilidad", "sessionId": "S15", "asistencia": "Pendiente"}, {"id": "p_81", "nombre": "Massiel Álvarez Santander", "area": "Contabilidad / Analista Contable", "courseId": "contabilidad", "sessionId": "S15", "asistencia": "Pendiente"}, {"id": "p_82", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "contabilidad", "sessionId": "S15", "asistencia": "Pendiente"}, {"id": "p_83", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "contabilidad", "sessionId": "S15", "asistencia": "Pendiente"}, {"id": "p_84", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "activo_fijo", "sessionId": "S16", "asistencia": "Pendiente"}, {"id": "p_85", "nombre": "Julieta Alvarado Gallardo", "area": "Contabilidad / Jefe Contabilidad", "courseId": "activo_fijo", "sessionId": "S16", "asistencia": "Pendiente"}, {"id": "p_86", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "activo_fijo", "sessionId": "S16", "asistencia": "Pendiente"}, {"id": "p_87", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "activo_fijo", "sessionId": "S16", "asistencia": "Pendiente"}, {"id": "p_88", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "activo_fijo", "sessionId": "S17", "asistencia": "Pendiente"}, {"id": "p_89", "nombre": "Freddy Soto Velásteguí", "area": "Contabilidad / Analista Contable", "courseId": "activo_fijo", "sessionId": "S17", "asistencia": "Pendiente"}, {"id": "p_90", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "activo_fijo", "sessionId": "S17", "asistencia": "Pendiente"}, {"id": "p_91", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_92", "nombre": "Juan Mauricio Eujenio Águila", "area": "Facturación y Cobranza / Jefe Facturación y Cobranzas", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_93", "nombre": "Cynthia Cornejo Droguete", "area": "Facturación y Cobranza / Analista Facturación", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_94", "nombre": "Marisol Oyarzún Díaz", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_95", "nombre": "Roberto Vera Bórquez", "area": "Facturación y Cobranza / Encargado Cobranza", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_96", "nombre": "Karen Mansilla Vidal", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_97", "nombre": "Pablo Velásquez Miranda", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_98", "nombre": "Catalina Filipich Villagrán", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_99", "nombre": "Francisco Javier Miranda Rodríguez", "area": "TIC / Ingeniero Software Senior", "courseId": "ventas", "sessionId": "S18", "asistencia": "Pendiente"}, {"id": "p_100", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_101", "nombre": "Cynthia Cornejo Droguete", "area": "Facturación y Cobranza / Analista Facturación", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_102", "nombre": "Marisol Oyarzún Díaz", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_103", "nombre": "Roberto Vera Bórquez", "area": "Facturación y Cobranza / Encargado Cobranza", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_104", "nombre": "Karen Mansilla Vidal", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_105", "nombre": "Pablo Velásquez Miranda", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_106", "nombre": "Catalina Filipich Villagrán", "area": "Facturación y Cobranza / Administrativo Facturación", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_107", "nombre": "Francisco Javier Miranda Rodríguez", "area": "TIC / Ingeniero Software Senior", "courseId": "ventas", "sessionId": "S19", "asistencia": "Pendiente"}, {"id": "p_108", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "control_gestion", "sessionId": "S20", "asistencia": "Pendiente"}, {"id": "p_109", "nombre": "Alejandro Méndez Ampuero", "area": "Control de Gestión / Jefe Control de Gestión", "courseId": "control_gestion", "sessionId": "S20", "asistencia": "Pendiente"}, {"id": "p_110", "nombre": "Gustavo Zimmermann Lagos", "area": "Control de Gestión / Encargado Control de Gestión", "courseId": "control_gestion", "sessionId": "S20", "asistencia": "Pendiente"}, {"id": "p_111", "nombre": "Priscilla Vera Barrientos", "area": "Control de Gestión / Analista Control de Gestión", "courseId": "control_gestion", "sessionId": "S20", "asistencia": "Pendiente"}, {"id": "p_112", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "control_gestion", "sessionId": "S20", "asistencia": "Pendiente"}, {"id": "p_113", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "control_gestion", "sessionId": "S21", "asistencia": "Pendiente"}, {"id": "p_114", "nombre": "Gustavo Zimmermann Lagos", "area": "Control de Gestión / Encargado Control de Gestión", "courseId": "control_gestion", "sessionId": "S21", "asistencia": "Pendiente"}, {"id": "p_115", "nombre": "Priscilla Vera Barrientos", "area": "Control de Gestión / Analista Control de Gestión", "courseId": "control_gestion", "sessionId": "S21", "asistencia": "Pendiente"}, {"id": "p_116", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "control_gestion", "sessionId": "S21", "asistencia": "Pendiente"}, {"id": "p_117", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_118", "nombre": "Alejandro Méndez Ampuero", "area": "Control de Gestión / Jefe Control de Gestión", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_119", "nombre": "Gustavo Zimmermann Lagos", "area": "Control de Gestión / Encargado Control de Gestión", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_120", "nombre": "Priscilla Vera Barrientos", "area": "Control de Gestión / Analista Control de Gestión", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_121", "nombre": "Juan Mauricio Eujenio Águila", "area": "Facturación y Cobranza / Jefe Facturación y Cobranzas", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_122", "nombre": "Cynthia Cornejo Droguete", "area": "Facturación y Cobranza / Analista Facturación", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_123", "nombre": "Genaro González Melipillán", "area": "Gerencia Mantenimiento / Ingeniero Planificador", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_124", "nombre": "Marby Vargas Mancilla", "area": "Gerencia Mantenimiento / Asistente Planificación Mantenimiento", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_125", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "vistas_analiticas", "sessionId": "S22", "asistencia": "Pendiente"}, {"id": "p_126", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_127", "nombre": "Gustavo Zimmermann Lagos", "area": "Control de Gestión / Encargado Control de Gestión", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_128", "nombre": "Priscilla Vera Barrientos", "area": "Control de Gestión / Analista Control de Gestión", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_129", "nombre": "Juan Mauricio Eujenio Águila", "area": "Facturación y Cobranza / Jefe Facturación y Cobranzas", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_130", "nombre": "Cynthia Cornejo Droguete", "area": "Facturación y Cobranza / Analista Facturación", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_131", "nombre": "Genaro González Melipillán", "area": "Gerencia Mantenimiento / Ingeniero Planificador", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_132", "nombre": "Marby Vargas Mancilla", "area": "Gerencia Mantenimiento / Asistente Planificación Mantenimiento", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_133", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "vistas_analiticas", "sessionId": "S23", "asistencia": "Pendiente"}, {"id": "p_134", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_135", "nombre": "Luis Fabián Méndez Vargas", "area": "Tesorería / Jefe de Tesorería", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_136", "nombre": "Jessica Caihuan Salazar", "area": "Tesorería / Administrativo Tesorería", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_137", "nombre": "Karla Mansilla Vidal", "area": "Tesorería / Administrativo Tesorería", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_138", "nombre": "Teresa Oyarzo Durán", "area": "Contabilidad / Analista Contable", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_139", "nombre": "Roberto Vera Bórquez", "area": "Facturación y Cobranza / Encargado Cobranza", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_140", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "gestion_bancos", "sessionId": "S24", "asistencia": "Pendiente"}, {"id": "p_141", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_142", "nombre": "Jessica Caihuan Salazar", "area": "Tesorería / Administrativo Tesorería", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_143", "nombre": "Karla Mansilla Vidal", "area": "Tesorería / Administrativo Tesorería", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_144", "nombre": "Teresa Oyarzo Durán", "area": "Contabilidad / Analista Contable", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_145", "nombre": "Roberto Vera Bórquez", "area": "Facturación y Cobranza / Encargado Cobranza", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_146", "nombre": "Ricardo Gomez", "area": "Gerencia / Gerente de Administración y Finanzas", "courseId": "gestion_bancos", "sessionId": "S25", "asistencia": "Pendiente"}, {"id": "p_147", "nombre": "Josefina Descourvieres Escobar", "area": "Proyecto ERP / Jefe de Proyectos ERP", "courseId": "portal_compras", "sessionId": "S26", "asistencia": "Pendiente"}], "reinforcements": [], "materials": [{"id": "m1", "courseId": "portal_compras", "nombre": "Video tutorial: Cómo generar una solicitud de compra (portal Seidor)", "link": "", "nota": "Refuerzo para la capacitación masiva del Portal de Compras."}, {"id": "m2", "courseId": "portal_compras", "nombre": "Video tutorial: Cómo aprobar una solicitud (por familia y por monto)", "link": "", "nota": ""}, {"id": "m3", "courseId": "portal_compras", "nombre": "Guía rápida PDF: Solicitud y aprobación de compras paso a paso", "link": "", "nota": ""}], "goLive": "2026-10-05"};
+
+let DATA = null;
+let materialProgress = {};
+let currentMaterialId = null;
+let lastDataSource = null; // 'sheets' | 'claude' | 'local'
+let lastSyncError = null;
+
+const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz3wfSddB_ewdG60S6RY-xvHdt7ySoIiQYkzLwLPHSwMgtBqYSKACq8MVOm0Wmq9mNx1g/exec';
+function getSheetsUrl(){
+  try{
+    const stored = localStorage.getItem(SHEETS_URL_KEY);
+    if(stored !== null) return stored; // '' explícito = el usuario quitó la conexión a propósito
+  }catch(e){}
+  return DEFAULT_SHEETS_URL;
+}
+function setSheetsUrl(url){
+  try{ localStorage.setItem(SHEETS_URL_KEY, url || ''); }catch(e){}
+}
+function hasClaudeStorage(){
+  return typeof window.storage !== 'undefined' && window.storage !== null;
+}
+
+async function fetchFromSheets(url){
+  const res = await fetch(url, {method:'GET'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const json = await res.json();
+  if(json.status !== 'ok') throw new Error(json.message || 'Error desconocido');
+  return json.data;
+}
+async function pushToSheets(url, data){
+  const res = await fetch(url, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // evita preflight CORS
+    body: JSON.stringify(data),
+  });
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const json = await res.json();
+  if(json.status !== 'ok') throw new Error(json.message || 'Error desconocido');
+}
+
+async function loadLocalBackup(){
+  if(hasClaudeStorage()){
+    try{
+      const res = await window.storage.get(STORE_KEY, true);
+      if(res) return {data: JSON.parse(res.value), source:'claude'};
+    }catch(e){}
+  }
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return {data: JSON.parse(raw), source:'local'};
+  }catch(e){}
+  return null;
+}
+async function saveLocalBackup(data){
+  if(hasClaudeStorage()){
+    try{ await window.storage.set(STORE_KEY, JSON.stringify(data), true); }catch(e){}
+  }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+async function loadData(){
+  const sheetsUrl = getSheetsUrl();
+  lastSyncError = null;
+  if(sheetsUrl){
+    try{
+      DATA = await fetchFromSheets(sheetsUrl);
+      lastDataSource = 'sheets';
+      await saveLocalBackup(DATA); // refresca el respaldo local con lo último de Sheets
+      finishLoad();
+      return;
+    }catch(e){
+      lastSyncError = e.message || String(e);
+      console.warn('No se pudo leer desde Google Sheets, usando respaldo:', e);
+    }
+  }
+  const backup = await loadLocalBackup();
+  if(backup){
+    DATA = backup.data;
+    lastDataSource = backup.source;
+  }else{
+    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    lastDataSource = hasClaudeStorage() ? 'claude' : 'local';
+  }
+  finishLoad();
+}
+function finishLoad(){
+  try{
+    const pres = localStorage.getItem(PROGRESS_KEY);
+    materialProgress = pres ? JSON.parse(pres) : {};
+  }catch(e){ materialProgress = {}; }
+  currentMaterialId = (DATA.courses[1] || DATA.courses[0]).id;
+  loadProgressFromClaudeThenRender();
+}
+async function loadProgressFromClaudeThenRender(){
+  if(hasClaudeStorage()){
+    try{
+      const pres = await window.storage.get(PROGRESS_KEY, false);
+      if(pres) materialProgress = JSON.parse(pres.value);
+    }catch(e){}
+  }
+  renderAll();
+}
+
+async function saveData(){
+  // Siempre se respalda en Claude/local; si hay Sheets configurado, además se sincroniza ahí.
+  await saveLocalBackup(DATA);
+  const sheetsUrl = getSheetsUrl();
+  if(sheetsUrl){
+    try{
+      await pushToSheets(sheetsUrl, DATA);
+      lastDataSource = 'sheets';
+      lastSyncError = null;
+    }catch(e){
+      lastSyncError = e.message || String(e);
+      console.warn('No se pudo escribir en Google Sheets, se guardó solo en el respaldo:', e);
+    }
+    renderDataSourceBar();
+  }
+}
+async function saveProgress(){
+  try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(materialProgress)); }catch(e){}
+  if(hasClaudeStorage()){
+    try{ await window.storage.set(PROGRESS_KEY, JSON.stringify(materialProgress), false); }
+    catch(e){ console.error('storage error', e); }
+  }
+}
+
+function courseName(id){const c=DATA.courses.find(c=>c.id===id); return c?c.nombre:'—';}
+function courseById(id){return DATA.courses.find(c=>c.id===id);}
+
+/* ================= ROUTE (dinámica, según la fecha real) ================= */
+const MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fmtDia(d){ return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]}`; }
+
+function renderRoute(){
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  function rangeFor(tipo){
+    const dates = DATA.sessions.filter(s=>s.tipo===tipo && s.fecha).map(s=>new Date(s.fecha+'T00:00:00'));
+    if(dates.length===0) return null;
+    return { min: new Date(Math.min(...dates)), max: new Date(Math.max(...dates)) };
+  }
+  const capRange = rangeFor('Capacitación');
+  const pracRange = rangeFor('Práctica Usuaria');
+  const golive = new Date(DATA.goLive+'T00:00:00');
+
+  const phases = [];
+  if(capRange) phases.push({lbl:'Capacitación', sub: fmtDia(capRange.min)+' – '+fmtDia(capRange.max), start:capRange.min, end:capRange.max});
+  if(pracRange) phases.push({lbl:'Práctica usuaria', sub: fmtDia(pracRange.min)+' – '+fmtDia(pracRange.max), start:pracRange.min, end:pracRange.max});
+  phases.push({lbl:'Zarpe', sub:'Salida en vivo', start:golive, end:golive, goal:true});
+
+  let nowAssigned = false;
+  phases.forEach(p=>{
+    if(today >= p.start && today <= p.end){ p.status='now'; nowAssigned = true; }
+    else if(today > p.end){ p.status='done'; }
+    else { p.status='future'; }
+  });
+  if(!nowAssigned){
+    const nextIdx = phases.findIndex(p=>p.status==='future');
+    if(nextIdx>=0) phases[nextIdx].status='now';
+    else phases[phases.length-1].status='done';
+  }
+
+  document.getElementById('routeToday').textContent = `Hoy: ${fmtDia(today)}`;
+  const el = document.getElementById('route');
+  el.innerHTML = phases.map(p=>{
+    let cls='wp'; if(p.goal) cls+=' goal'; if(p.status==='now') cls+=' now'; if(p.status==='done') cls+=' done';
+    return `<div class="${cls}">${p.status==='now'?'<div class="ship">⛴</div>':''}<div class="dot"></div><div class="lbl">${p.lbl}</div><div class="sub">${p.sub}</div></div>`;
+  }).join('');
+}
+
+/* ================= FUENTE DE DATOS ================= */
+function renderDataSourceBar(){
+  const el = document.getElementById('dataSourceBar');
+  if(!el) return;
+  const sheetsUrl = getSheetsUrl();
+  let badge;
+  if(lastDataSource === 'sheets'){
+    badge = `<span class="ds-badge sheets"><span class="ds-dot"></span>Conectado a Google Sheets</span>`;
+  }else if(lastDataSource === 'claude'){
+    badge = `<span class="ds-badge claude"><span class="ds-dot"></span>Respaldo: memoria de Claude</span>`;
+  }else{
+    badge = `<span class="ds-badge local"><span class="ds-dot"></span>Respaldo: este navegador (local)</span>`;
+  }
+  const errNote = (sheetsUrl && lastSyncError) ? `<span class="ds-note">⚠ No se pudo sincronizar con Sheets, se está usando el respaldo. (${lastSyncError})</span>` : '';
+  el.innerHTML = `${badge}<button class="ds-configbtn" id="btnDsConfig">⚙ Configuración de datos</button>${errNote}`;
+  document.getElementById('btnDsConfig').addEventListener('click', openSettingsModal);
+}
+
+function openSettingsModal(){
+  const body = document.getElementById('modalBody');
+  const current = getSheetsUrl();
+  body.innerHTML = `
+    <h3>Configuración de datos</h3>
+    <div class="footnote" style="margin-bottom:14px;">
+      Esta página guarda su información en 3 niveles, de más a menos robusto:<br>
+      1) <b>Google Sheets</b> (si configuras la URL abajo) — independiente de Claude, editable como planilla.<br>
+      2) <b>Memoria de Claude</b> — automática si estás dentro de Claude.ai.<br>
+      3) <b>Este navegador</b> — respaldo local si no hay nada más disponible.<br>
+      Si Google Sheets falla por cualquier motivo, la app sigue funcionando con el respaldo, sin perder datos.
+    </div>
+    <div class="field">
+      <label>URL de la API (Google Apps Script, termina en /exec)</label>
+      <input id="f_sheetsUrl" value="${current}" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn ghost sm" id="btnDsClear">Quitar conexión</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+        <button class="btn sm" id="btnDsSave">Guardar y probar</button>
+      </div>
+    </div>
+    <div class="footnote" id="dsTestResult" style="margin-top:10px;"></div>
+  `;
+  openOverlay();
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  document.getElementById('btnDsClear').onclick = ()=>{
+    setSheetsUrl('');
+    closeOverlay();
+    loadData();
+  };
+  document.getElementById('btnDsSave').onclick = async ()=>{
+    const url = document.getElementById('f_sheetsUrl').value.trim();
+    const resultEl = document.getElementById('dsTestResult');
+    resultEl.textContent = 'Probando conexión...';
+    try{
+      const testData = await fetchFromSheets(url);
+      setSheetsUrl(url);
+      resultEl.textContent = '✓ Conexión exitosa. Cargando datos desde Google Sheets...';
+      // si el sheet está recién creado (vacío), lo poblamos con los datos actuales
+      if(!testData.courses || testData.courses.length===0){
+        await pushToSheets(url, DATA);
+      }
+      setTimeout(()=>{ closeOverlay(); loadData(); }, 600);
+    }catch(e){
+      resultEl.innerHTML = `⚠ No se pudo conectar (${e.message}). Revisa que la URL termine en /exec y que el acceso esté en "Cualquier usuario". Puedes guardarla igual e intentar más tarde.`;
+    }
+  };
+}
+function renderTabs(){
+  const el = document.getElementById('tabs');
+  el.innerHTML = TABS.map(t=>`<button class="tab ${t.id==='dashboard'?'active':''}" data-tab="${t.id}">${t.label}</button>`).join('');
+  el.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      el.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById('view-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+/* ================= DASHBOARD ================= */
+function personAggregates(){
+  const map = {};
+  DATA.participants.forEach(p=>{
+    if(!map[p.nombre]) map[p.nombre] = {nombre:p.nombre, area:p.area, total:0, asistio:0, cursos:new Set()};
+    map[p.nombre].total += 1;
+    map[p.nombre].cursos.add(courseName(p.courseId));
+    if(p.asistencia === 'Asistió') map[p.nombre].asistio += 1;
+  });
+  return Object.values(map).map(x=>({...x, pct: x.total? Math.round(x.asistio/x.total*100):0, cursos:[...x.cursos]}));
+}
+
+function renderDashboard(){
+  const el = document.getElementById('view-dashboard');
+  const total = DATA.sessions.length;
+  const completadas = DATA.sessions.filter(s=>s.estado==='Completado').length;
+  const reprogramadas = DATA.sessions.filter(s=>s.estado==='Reprogramado').length;
+  const confirmadas = DATA.sessions.filter(s=>s.fecha).length;
+  const totalInscritos = DATA.sessions.reduce((a,s)=>a+Number(s.inscritos||0),0);
+  const totalAsistieron = DATA.sessions.reduce((a,s)=>a+Number(s.asistieron||0),0);
+  const asistencia = totalInscritos? Math.round(totalAsistieron/totalInscritos*100) : 0;
+
+  const DEFAULT_GOLIVE = '2026-10-05';
+  let goLive = new Date((DATA.goLive || DEFAULT_GOLIVE)+'T00:00:00');
+  if(isNaN(goLive.getTime())) goLive = new Date(DEFAULT_GOLIVE+'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = Math.max(0, Math.ceil((goLive-today)/86400000));
+
+  let animo = '';
+  if(days === 0) animo = 'Hoy zarpamos! Todo el trabajo de estas semanas rinde frutos hoy.';
+  else if(days <= 7) animo = 'Ya casi zarpamos! Ultimos ajustes y estamos listos.';
+  else if(days <= 20) animo = 'Vamos bien encaminados, el zarpe se acerca.';
+  else animo = 'Vamos armando la ruta, paso a paso hacia el zarpe.';
+
+  const people = personAggregates();
+  const personasCompletas = people.filter(p=>p.total>0 && p.asistio===p.total).length;
+  const personasPendientes = people.length - personasCompletas;
+
+  el.innerHTML = `
+    <div class="grid-kpi">
+      <div class="kpi"><div class="num">${days}</div><div class="lbl">Días para la salida en vivo</div>
+        <div class="footnote" style="margin-top:8px;color:var(--teal);font-weight:600;">${animo}</div></div>
+      <div class="kpi"><div class="num">${completadas}/${total}</div><div class="lbl">Sesiones completadas</div>
+        <div class="bar"><i style="width:${total?completadas/total*100:0}%"></i></div></div>
+      <div class="kpi"><div class="num">${confirmadas}/${total}</div><div class="lbl">Sesiones con fecha confirmada</div>
+        <div class="bar"><i style="width:${total?confirmadas/total*100:0}%;background:var(--steel)"></i></div></div>
+      <div class="kpi"><div class="num">${asistencia}%</div><div class="lbl">Asistencia promedio (${totalAsistieron}/${totalInscritos||0})</div>
+        <div class="bar"><i style="width:${asistencia}%;background:var(--amber)"></i></div></div>
+      <div class="kpi"><div class="num" style="color:var(--teal)">${personasCompletas}</div><div class="lbl">Personas con capacitación completa (Ago. + Práctica Sept.)</div></div>
+      <div class="kpi"><div class="num" style="color:${personasPendientes?'var(--coral)':'var(--navy)'}">${personasPendientes}</div><div class="lbl">Personas que aún requieren capacitación</div></div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h2>Inscritos por curso</h2>
+        <canvas id="chartPlanReal" height="220"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Estado de las sesiones</h2>
+        <canvas id="chartEstados" height="220"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0;">Avance por persona <span class="n">(${people.length} personas)</span></h2>
+        <input id="personSearch" placeholder="Buscar persona..." style="width:220px;">
+      </div>
+      <div style="max-height:360px;overflow-y:auto;">
+      <table><thead><tr><th>Nombre</th><th>Área</th><th>Cursos</th><th>Sesiones asistidas</th><th>Avance</th></tr></thead>
+      <tbody id="personTableBody"></tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Cursos sin fecha confirmada <span class="n">(${DATA.sessions.filter(s=>!s.fecha).length})</span></h2>
+      ${DATA.sessions.filter(s=>!s.fecha).length===0?'<div class="empty">Todas las sesiones tienen fecha confirmada.</div>':`
+      <table><thead><tr><th>Curso</th><th>Estado</th></tr></thead><tbody>
+      ${DATA.sessions.filter(s=>!s.fecha).map(s=>`<tr><td>${courseName(s.courseId)}</td><td>${badge(s.estado)}</td></tr>`).join('')}
+      </tbody></table>`}
+    </div>
+  `;
+
+  function renderPersonTable(filter){
+    const f = (filter||'').toLowerCase();
+    const rows = people.filter(p=>p.nombre.toLowerCase().includes(f))
+      .sort((a,b)=>a.pct-b.pct);
+    document.getElementById('personTableBody').innerHTML = rows.map(p=>`
+      <tr><td>${p.nombre}</td><td>${p.area}</td><td style="font-size:11px;color:var(--mist);">${p.cursos.join(', ')}</td>
+      <td>${p.asistio}/${p.total}</td>
+      <td><div class="bar" style="width:80px;margin-top:0;"><i style="width:${p.pct}%;background:${p.pct===100?'var(--teal)':'var(--amber)'}"></i></div></td></tr>
+    `).join('');
+  }
+  renderPersonTable('');
+  document.getElementById('personSearch').addEventListener('input',(e)=>renderPersonTable(e.target.value));
+
+  const byCourse = DATA.courses.map(c=>{
+    const s = DATA.sessions.filter(s=>s.courseId===c.id);
+    const plan = s.reduce((a,x)=>a+Number(x.inscritos||0),0);
+    const real = s.reduce((a,x)=>a+Number(x.asistieron||0),0);
+    return {nombre:c.nombre, plan, real};
+  });
+  new Chart(document.getElementById('chartPlanReal'),{
+    type:'bar',
+    data:{labels:byCourse.map(c=>c.nombre),
+      datasets:[
+        {label:'Inscritos',data:byCourse.map(c=>c.plan),backgroundColor:'#B7CBDA'},
+        {label:'Asistieron',data:byCourse.map(c=>c.real),backgroundColor:'#1E9C89'},
+      ]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},
+      scales:{y:{beginAtZero:true,ticks:{precision:0}}, x:{ticks:{font:{size:9}}}}}
+  });
+
+  const estadoCounts = {'Planificado':0,'Confirmado':0,'Completado':0,'Reprogramado':0};
+  DATA.sessions.forEach(s=>{estadoCounts[s.estado]=(estadoCounts[s.estado]||0)+1;});
+  new Chart(document.getElementById('chartEstados'),{
+    type:'doughnut',
+    data:{labels:Object.keys(estadoCounts),datasets:[{data:Object.values(estadoCounts),
+      backgroundColor:['#B7CBDA','#1E9C89','#16764A','#E8A03D']}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}
+  });
+}
+
+function badge(estado){
+  const map={'Planificado':'b-plan','Confirmado':'b-conf','Completado':'b-comp','Reprogramado':'b-repro'};
+  return `<span class="badge ${map[estado]||'b-plan'}">${estado}</span>`;
+}
+function badgeTipo(tipo){
+  return tipo==='Práctica Usuaria'
+    ? `<span class="badge" style="background:#FCEBD3;color:#A8710C;">Práctica usuaria</span>`
+    : `<span class="badge" style="background:#DCEAF2;color:var(--steel);">Capacitación</span>`;
+}
+function badgeCrit(c){
+  const map={'Alta':'b-alta','Media':'b-media','Baja':'b-baja'};
+  return `<span class="badge ${map[c]||'b-baja'}">${c}</span>`;
+}
+
+/* ================= CALENDARIO ================= */
+function renderCalendario(){
+  const el = document.getElementById('view-calendario');
+  const view = el.dataset.view || 'cards';
+  const toolbar = `
+    <div class="toolbar">
+      <div class="footnote">${view==='cards' ? 'Haz clic en una sesi\u00f3n para editar fecha, sala, instructor, estado y asistencia.' : 'Edita fecha y horario directamente en la tabla y presiona Guardar. \u00datil cuando el cliente replanifica varios cursos a la vez.'}</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn ghost sm" id="btnToggleView">${view==='cards' ? '\ud83d\udccb Editar fechas en bloque' : '\ud83d\udcc5 Ver calendario'}</button>
+        <button class="btn sm" id="btnAddSession">+ Agregar sesi\u00f3n</button>
+      </div>
+    </div>`;
+
+  if(view === 'bloque'){
+    const rows = [...DATA.sessions].sort((a,b)=>(a.fecha||'9999').localeCompare(b.fecha||'9999'));
+    el.innerHTML = toolbar + `
+      <div class="panel">
+        <table>
+          <thead><tr><th>Curso</th><th>Tipo</th><th>Fecha</th><th>Horario</th><th>Semana (texto)</th><th>Instructor</th></tr></thead>
+          <tbody>
+          ${rows.map(s=>`
+            <tr data-id="${s.id}">
+              <td>${courseName(s.courseId)}</td>
+              <td>${badgeTipo(s.tipo)}</td>
+              <td><input type="date" class="bloque-fecha" value="${s.fecha||''}" style="width:140px;"></td>
+              <td><input type="text" class="bloque-hora" value="${s.hora||''}" style="width:160px;"></td>
+              <td><input type="text" class="bloque-semana" value="${s.semana||''}" style="width:110px;"></td>
+              <td><input type="text" class="bloque-instructor" value="${s.instructor||''}" style="width:160px;"></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:14px;"><button class="btn sm" id="btnSaveBloque">Guardar todos los cambios</button></div>
+      </div>
+    `;
+    document.getElementById('btnSaveBloque').addEventListener('click', ()=>{
+      el.querySelectorAll('tbody tr').forEach(tr=>{
+        const s = DATA.sessions.find(x=>x.id===tr.dataset.id);
+        if(!s) return;
+        s.fecha = tr.querySelector('.bloque-fecha').value || null;
+        s.hora = tr.querySelector('.bloque-hora').value || 'Por definir';
+        s.semana = tr.querySelector('.bloque-semana').value || 'Por definir';
+        s.instructor = tr.querySelector('.bloque-instructor').value || 'Por definir';
+      });
+      saveData(); renderAll();
+    });
+  } else {
+    const semanas = [...new Set(DATA.sessions.map(s=>s.semana))];
+    el.innerHTML = toolbar + `
+      ${semanas.map(sem=>{
+        const items = DATA.sessions.filter(s=>s.semana===sem);
+        const esPractica = items.some(s=>s.tipo==='Pr\u00e1ctica Usuaria');
+        return `<div class="week-block">
+          <div class="week-head"><h3>${sem}${esPractica?' \u2014 Pr\u00e1cticas usuarias':''}</h3><span>${items.length} sesi\u00f3n(es)</span></div>
+          <div class="session-grid">
+            ${items.map(s=>{
+              const c = courseById(s.courseId);
+              return `<div class="session-card" data-id="${s.id}">
+                <div class="course">${c?c.nombre:'\u2014'}</div>
+                <div class="meta"><b>Horario:</b> ${s.hora||'Por definir'}<br>
+                <b>Sala:</b> ${s.sala||'\u2014'}<br><b>Instructor:</b> ${s.instructor||'\u2014'}<br>
+                <b>Inscritos:</b> ${s.inscritos}</div>
+                <div class="badges">${badgeTipo(s.tipo)}${badge(s.estado)}${badgeCrit(c?c.criticidad:'Baja')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    `;
+    el.querySelectorAll('.session-card').forEach(card=>{
+      card.addEventListener('click',()=>openSessionModal(card.dataset.id));
+    });
+    document.getElementById('btnAddSession').addEventListener('click',()=>openSessionModal(null));
+  }
+  document.getElementById('btnToggleView').addEventListener('click', ()=>{
+    el.dataset.view = view==='cards' ? 'bloque' : 'cards';
+    renderCalendario();
+  });
+}
+
+function openSessionModal(id){
+  const s = id ? DATA.sessions.find(x=>x.id===id) : {id:null, courseId:DATA.courses[0].id, tipo:'Capacitación', subtitulo:null, semana:'', fecha:null, hora:'Por definir', sala:'Por definir', instructor:'Por definir', estado:'Planificado', inscritos:0, asistieron:0};
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <h3>${id?'Editar sesión':'Nueva sesión'}</h3>
+    <div class="field"><label>Curso</label><select id="f_course">${DATA.courses.map(c=>`<option value="${c.id}" ${c.id===s.courseId?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Tipo</label><select id="f_tipo">
+      <option ${s.tipo==='Capacitación'?'selected':''}>Capacitación</option>
+      <option ${s.tipo==='Práctica Usuaria'?'selected':''}>Práctica Usuaria</option>
+    </select></div>
+    <div class="field"><label>Subtítulo (opcional)</label><input id="f_subtitulo" value="${s.subtitulo||''}" placeholder="ej. Prácticas usuarias"></div>
+    <div class="field"><label>Semana / fecha (texto)</label><input id="f_semana" value="${s.semana||''}" placeholder="ej. 21 de septiembre"></div>
+    <div class="field"><label>Horario</label><input id="f_hora" value="${s.hora||''}" placeholder="ej. 09:00 - 13:00 hrs."></div>
+    <div class="field"><label>Sala</label><input id="f_sala" value="${s.sala||''}"></div>
+    <div class="field"><label>Instructor</label><input id="f_instructor" value="${s.instructor||''}"></div>
+    <div class="field"><label>Estado</label><select id="f_estado">
+      ${['Planificado','Confirmado','Completado','Reprogramado'].map(e=>`<option ${s.estado===e?'selected':''}>${e}</option>`).join('')}
+    </select></div>
+    <div class="field"><label>Participantes inscritos</label><input id="f_insc" type="number" min="0" value="${s.inscritos}"></div>
+    <div class="field"><label>Participantes que asistieron</label><input id="f_asis" type="number" min="0" value="${s.asistieron}"></div>
+    <div class="modal-actions">
+      ${id?'<button class="btn ghost sm" id="btnDelSession">Eliminar</button>':''}
+      <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+      <button class="btn sm" id="btnSaveSession">Guardar</button>
+    </div>
+  `;
+  openOverlay();
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  if(id) document.getElementById('btnDelSession').onclick = ()=>{
+    DATA.sessions = DATA.sessions.filter(x=>x.id!==id);
+    DATA.participants = DATA.participants.filter(p=>p.sessionId!==id);
+    saveData(); closeOverlay(); renderAll();
+  };
+  document.getElementById('btnSaveSession').onclick = ()=>{
+    const vals = {
+      courseId: document.getElementById('f_course').value,
+      tipo: document.getElementById('f_tipo').value,
+      subtitulo: document.getElementById('f_subtitulo').value || null,
+      semana: document.getElementById('f_semana').value || 'Por definir',
+      hora: document.getElementById('f_hora').value || 'Por definir',
+      sala: document.getElementById('f_sala').value || 'Por definir',
+      instructor: document.getElementById('f_instructor').value || 'Por definir',
+      estado: document.getElementById('f_estado').value,
+      inscritos: Number(document.getElementById('f_insc').value||0),
+      asistieron: Number(document.getElementById('f_asis').value||0),
+    };
+    if(id){
+      Object.assign(DATA.sessions.find(x=>x.id===id), vals);
+    }else{
+      DATA.sessions.push({id:uid('s'), fecha:null, ...vals});
+    }
+    saveData(); closeOverlay(); renderAll();
+  };
+}
+
+/* ================= CURSOS ================= */
+function renderCursos(){
+  const el = document.getElementById('view-cursos');
+  el.innerHTML = `
+    <div class="toolbar">
+      <div class="footnote">Ficha de cada módulo: contenido, duración, instructores de cada ronda y audiencia oficial.</div>
+      <button class="btn sm" id="btnAddCourse">+ Agregar curso</button>
+    </div>
+    ${DATA.courses.map(c=>`
+      <div class="panel">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <h2 style="margin:0;">${c.nombre} ${badgeCrit(c.criticidad)}</h2>
+          <div>
+            <button class="row-btn" data-edit="${c.id}">Editar</button>
+            <button class="row-btn del" data-del="${c.id}">Eliminar</button>
+          </div>
+        </div>
+        <div class="footnote" style="color:var(--ink);margin-bottom:8px;">${c.contenido}</div>
+        <div class="pill-list">
+          <span class="pill">Duración: ${c.duracion}</span>
+          <span class="pill">Modalidad: ${c.modalidad}</span>
+          <span class="pill">Sala: ${c.sala}</span>
+          <span class="pill">Instructor Agosto: ${c.instructorAgosto||'Por definir'}</span>
+          <span class="pill">Instructor Práctica Sept.: ${c.instructorSeptiembre||'Por definir'}</span>
+        </div>
+        <div class="footnote" style="margin-top:8px;"><b>Audiencia oficial:</b> ${c.audiencia}</div>
+        ${c.asuncion ? `<div class="footnote" style="margin-top:6px;color:var(--coral);"><b>⚠ Supuesto a validar:</b> ${c.asuncion}</div>` : ''}
+      </div>
+    `).join('')}
+  `;
+  el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openCourseModal(b.dataset.edit)));
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    DATA.courses = DATA.courses.filter(c=>c.id!==b.dataset.del);
+    DATA.sessions = DATA.sessions.filter(s=>s.courseId!==b.dataset.del);
+    saveData(); renderAll();
+  }));
+  document.getElementById('btnAddCourse').addEventListener('click',()=>openCourseModal(null));
+}
+
+function openCourseModal(id){
+  const c = id ? courseById(id) : {id:null,nombre:'',criticidad:'Media',modalidad:'Presencial',duracion:'4 hrs.',contenido:'',instructorAgosto:'',instructorSeptiembre:'',sala:'',audiencia:''};
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <h3>${id?'Editar curso':'Nuevo curso'}</h3>
+    <div class="field"><label>Nombre del módulo</label><input id="f_nombre" value="${c.nombre}"></div>
+    <div class="field"><label>Contenido</label><textarea id="f_contenido">${c.contenido}</textarea></div>
+    <div class="field"><label>Duración</label><input id="f_dur" value="${c.duracion}"></div>
+    <div class="field"><label>Modalidad</label><input id="f_mod" value="${c.modalidad}"></div>
+    <div class="field"><label>Sala</label><input id="f_sala" value="${c.sala}"></div>
+    <div class="field"><label>Instructor Agosto (capacitación)</label><input id="f_instrAgo" value="${c.instructorAgosto||''}"></div>
+    <div class="field"><label>Instructor Septiembre (práctica usuaria)</label><input id="f_instrSep" value="${c.instructorSeptiembre||''}"></div>
+    <div class="field"><label>Audiencia</label><textarea id="f_aud">${c.audiencia||''}</textarea></div>
+    <div class="field"><label>Criticidad</label><select id="f_crit">
+      ${['Alta','Media','Baja'].map(x=>`<option ${c.criticidad===x?'selected':''}>${x}</option>`).join('')}
+    </select></div>
+    <div class="modal-actions">
+      <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+      <button class="btn sm" id="btnSaveCourse">Guardar</button>
+    </div>`;
+  openOverlay();
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  document.getElementById('btnSaveCourse').onclick = ()=>{
+    const vals = {
+      nombre: document.getElementById('f_nombre').value,
+      contenido: document.getElementById('f_contenido').value,
+      duracion: document.getElementById('f_dur').value,
+      modalidad: document.getElementById('f_mod').value,
+      sala: document.getElementById('f_sala').value,
+      instructorAgosto: document.getElementById('f_instrAgo').value,
+      instructorSeptiembre: document.getElementById('f_instrSep').value,
+      audiencia: document.getElementById('f_aud').value,
+      criticidad: document.getElementById('f_crit').value,
+    };
+    if(id){ Object.assign(courseById(id), vals); }
+    else{ DATA.courses.push({id:uid('c'), temas:[], objetivoMaterial:'', ...vals}); }
+    saveData(); closeOverlay(); renderAll();
+  };
+}
+
+/* ================= PARTICIPANTES ================= */
+function sessionById(id){return DATA.sessions.find(s=>s.id===id);}
+function rondaLabel(sessionId){
+  const s = sessionById(sessionId);
+  if(!s) return '—';
+  return s.tipo==='Práctica Usuaria' ? 'Práctica Sept.' : 'Capacitación Ago.';
+}
+
+function renderParticipantes(){
+  const el = document.getElementById('view-participantes');
+  const courseFilter = el.dataset.filter || 'all';
+  const rondaFilter = el.dataset.ronda || 'all';
+  let list = DATA.participants;
+  if(courseFilter!=='all') list = list.filter(p=>p.courseId===courseFilter);
+  if(rondaFilter!=='all') list = list.filter(p=>{
+    const s = sessionById(p.sessionId);
+    return s && s.tipo === rondaFilter;
+  });
+  el.innerHTML = `
+    <div class="panel">
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="filterCourse">
+            <option value="all">Todos los cursos (${DATA.participants.length})</option>
+            ${DATA.courses.map(c=>`<option value="${c.id}" ${courseFilter===c.id?'selected':''}>${c.nombre} (${DATA.participants.filter(p=>p.courseId===c.id).length})</option>`).join('')}
+          </select>
+          <select id="filterRonda">
+            <option value="all" ${rondaFilter==='all'?'selected':''}>Todas las rondas</option>
+            <option value="Capacitación" ${rondaFilter==='Capacitación'?'selected':''}>Capacitación (Agosto)</option>
+            <option value="Práctica Usuaria" ${rondaFilter==='Práctica Usuaria'?'selected':''}>Práctica usuaria (Septiembre)</option>
+          </select>
+        </div>
+        <button class="btn sm" id="btnAddParticipant">+ Agregar participante</button>
+      </div>
+      ${list.length===0?'<div class="empty">Sin participantes para este filtro.</div>':`
+      <table><thead><tr><th>Nombre</th><th>Área / Cargo</th><th>Curso</th><th>Ronda</th><th>Asistencia</th><th>Registro (QR)</th><th></th></tr></thead><tbody>
+      ${list.map((p)=>`
+        <tr><td>${p.nombre}</td><td>${p.area}</td><td>${courseName(p.courseId)}</td><td>${rondaLabel(p.sessionId)}</td><td>${asistBadge(p.asistencia)}</td>
+        <td style="font-size:11px;color:var(--mist);">${p.horaRegistro ? new Date(p.horaRegistro).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—'}${p.email?'<br>'+p.email:''}</td>
+        <td><button class="row-btn" data-edit="${p.id}">Editar</button> <button class="row-btn del" data-del="${p.id}">Eliminar</button></td></tr>
+      `).join('')}
+      </tbody></table>`}
+    </div>
+  `;
+  document.getElementById('filterCourse').addEventListener('change',(e)=>{
+    el.dataset.filter = e.target.value; renderParticipantes();
+  });
+  document.getElementById('filterRonda').addEventListener('change',(e)=>{
+    el.dataset.ronda = e.target.value; renderParticipantes();
+  });
+  document.getElementById('btnAddParticipant').addEventListener('click',()=>openParticipantModal(null));
+  el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openParticipantModal(b.dataset.edit)));
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    DATA.participants = DATA.participants.filter(p=>p.id!=b.dataset.del);
+    saveData(); renderAll();
+  }));
+}
+function asistBadge(a){
+  const cls = a==='Asistió'?'b-comp':a==='No asistió'?'b-alta':a==='Reprogramado'?'b-repro':'b-plan';
+  return `<span class="badge ${cls}">${a}</span>`;
+}
+function openParticipantModal(id){
+  const idx = id!==null ? DATA.participants.findIndex(p=>p.id==id) : -1;
+  const p = idx>=0 ? DATA.participants[idx] : {nombre:'',area:'',courseId:DATA.courses[0].id,sessionId:'',asistencia:'Pendiente'};
+  const body = document.getElementById('modalBody');
+  const sessionsForCourse = DATA.sessions.filter(s=>s.courseId===p.courseId);
+  body.innerHTML = `
+    <h3>${idx>=0?'Editar participante':'Nuevo participante'}</h3>
+    <div class="field"><label>Nombre</label><input id="f_nombre" value="${p.nombre}"></div>
+    <div class="field"><label>Área / Cargo</label><input id="f_area" value="${p.area}"></div>
+    <div class="field"><label>Curso</label><select id="f_course">${DATA.courses.map(c=>`<option value="${c.id}" ${c.id===p.courseId?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Sesión (ronda)</label><select id="f_session">${sessionsForCourse.map(s=>`<option value="${s.id}" ${s.id===p.sessionId?'selected':''}>${s.tipo} — ${s.semana}</option>`).join('')}</select></div>
+    <div class="field"><label>Asistencia</label><select id="f_asis">
+      ${['Pendiente','Asistió','No asistió','Reprogramado'].map(a=>`<option ${p.asistencia===a?'selected':''}>${a}</option>`).join('')}
+    </select></div>
+    <div class="modal-actions">
+      <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+      <button class="btn sm" id="btnSaveP">Guardar</button>
+    </div>`;
+  openOverlay();
+  document.getElementById('f_course').addEventListener('change',(e)=>{
+    p.courseId = e.target.value;
+    openParticipantModal(id); // re-render with new session options
+  });
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  document.getElementById('btnSaveP').onclick = ()=>{
+    const vals = {
+      nombre: document.getElementById('f_nombre').value,
+      area: document.getElementById('f_area').value,
+      courseId: document.getElementById('f_course').value,
+      sessionId: document.getElementById('f_session').value,
+      asistencia: document.getElementById('f_asis').value,
+    };
+    if(idx>=0){ Object.assign(DATA.participants[idx], vals); }
+    else{ DATA.participants.push({id:uid('p'), ...vals}); }
+    saveData(); closeOverlay(); renderAll();
+  };
+}
+
+/* ================= MATERIAL DE CAPACITACIÓN ================= */
+function courseTemasProgress(c){
+  const done = (materialProgress[c.id] || []).filter(Boolean).length;
+  return {done, total:(c.temas||[]).length};
+}
+function renderMaterial(){
+  const el = document.getElementById('view-material');
+  el.innerHTML = `
+    <div class="material-layout">
+      <div class="material-sidebar">
+        <input class="material-search" id="matSearch" placeholder="Buscar curso o tema...">
+        <div id="matCourseList"></div>
+      </div>
+      <div class="material-main" id="matMain"></div>
+    </div>
+  `;
+  document.getElementById('matSearch').addEventListener('input', (e)=>renderMatSidebar(e.target.value));
+  renderMatSidebar('');
+  renderMatMain();
+}
+function renderMatSidebar(filter){
+  const list = document.getElementById('matCourseList');
+  const areas = [...new Set(DATA.courses.map(c=>c.area||'General'))];
+  const f = (filter||'').toLowerCase();
+  let html = '';
+  areas.forEach(area=>{
+    const inArea = DATA.courses.filter(c=>(c.area||'General')===area).filter(c=>{
+      if(!f) return true;
+      if(c.nombre.toLowerCase().includes(f)) return true;
+      return (c.temas||[]).some(t=>t.t.toLowerCase().includes(f) || t.d.toLowerCase().includes(f));
+    });
+    if(inArea.length===0) return;
+    html += `<div class="area-label">${area}</div>`;
+    inArea.forEach(c=>{
+      const p = courseTemasProgress(c);
+      const isDone = p.total>0 && p.done===p.total;
+      const initials = c.nombre.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+      html += `<div class="course-item ${c.id===currentMaterialId?'active':''} ${isDone?'done':''}" data-id="${c.id}">
+        <div class="course-badge">${initials}</div>
+        <div><div class="course-name">${c.nombre}</div>
+        <div class="course-progress-mini">${p.total>0 ? p.done+'/'+p.total+' temas' : 'Pendiente'}</div></div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html;
+  list.querySelectorAll('.course-item').forEach(elx=>{
+    elx.addEventListener('click', ()=>{ currentMaterialId = elx.dataset.id; renderMatSidebar(document.getElementById('matSearch').value); renderMatMain(); });
+  });
+}
+function pad2(n){ return n<10?'0'+n:''+n; }
+const DIAS_CORTOS = ['lu','ma','mi','ju','vi','s\u00e1','do'];
+const MESES_LARGOS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function buildMiniCalendar(year, month, highlights){
+  // month: 0-11. highlights: {day: 'cap'|'prac'}
+  const first = new Date(year, month, 1);
+  const startOffset = (first.getDay()+6)%7; // lunes=0
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  let cells = '';
+  for(let i=0;i<startOffset;i++) cells += `<div class="mc-day mc-out"></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const tipo = highlights[d];
+    const cls = tipo==='cap' ? 'mc-hl-cap' : tipo==='prac' ? 'mc-hl-prac' : '';
+    cells += `<div class="mc-day ${cls}">${d}</div>`;
+  }
+  return `
+    <div class="mini-cal">
+      <div class="mc-title">${MESES_LARGOS[month]} ${year}</div>
+      <div class="mc-grid mc-head">${DIAS_CORTOS.map(d=>`<div class="mc-wd">${d}</div>`).join('')}</div>
+      <div class="mc-grid">${cells}</div>
+    </div>`;
+}
+
+function renderMatMain(){
+  const c = courseById(currentMaterialId);
+  const main = document.getElementById('matMain');
+  if(!c){ main.innerHTML=''; return; }
+  const temas = c.temas || [];
+  const p = courseTemasProgress(c);
+  const pct = p.total>0 ? Math.round(p.done/p.total*100) : 0;
+
+  const courseSessions = DATA.sessions.filter(s=>s.courseId===c.id && s.fecha);
+  const monthMap = {};
+  courseSessions.forEach(s=>{
+    const d = new Date(s.fecha+'T00:00:00');
+    const key = d.getFullYear()+'-'+d.getMonth();
+    monthMap[key] = monthMap[key] || {year:d.getFullYear(), month:d.getMonth(), highlights:{}};
+    monthMap[key].highlights[d.getDate()] = s.tipo==='Pr\u00e1ctica Usuaria' ? 'prac' : 'cap';
+  });
+  const calsHtml = Object.values(monthMap).map(m=>buildMiniCalendar(m.year, m.month, m.highlights)).join('');
+  const calLegend = courseSessions.length ? `
+    <div class="mc-legend">
+      <span><i class="mc-dot mc-hl-cap"></i> Capacitaci\u00f3n</span>
+      <span><i class="mc-dot mc-hl-prac"></i> Pr\u00e1ctica usuaria</span>
+    </div>` : '';
+
+  let html = `
+    <div class="course-header" style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;">
+      <div style="flex:1;min-width:240px;">
+        <h2 style="margin:0 0 8px;color:var(--navy);">${c.nombre}</h2>
+        <div class="pill-list" style="margin-bottom:14px;">
+          <span class="pill">Duración: ${c.duracion}</span>
+          <span class="pill">Modalidad: ${c.modalidad}</span>
+        </div>
+        <div class="footnote" style="background:var(--surface-2);border-left:4px solid var(--teal);padding:12px 14px;border-radius:8px;color:var(--ink);margin-bottom:20px;">
+          <b>Objetivo:</b> ${c.objetivoMaterial || 'Por definir.'}
+        </div>
+      </div>
+      ${calsHtml ? `<div style="flex:none;">${calsHtml}${calLegend}</div>` : ''}
+    </div>`;
+
+  if(temas.length===0){
+    html += `<div class="empty">Contenido pendiente de definir para este módulo.</div>`;
+    main.innerHTML = html;
+    return;
+  }
+
+  html += `
+    <div class="progress-label">Avance del curso — ${p.done}/${p.total} temas revisados (${pct}%)</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  `;
+  temas.forEach((t,i)=>{
+    const checked = (materialProgress[c.id] && materialProgress[c.id][i]) ? 'checked' : '';
+    html += `<div class="tema-card">
+      <div class="tema-check ${checked}" data-idx="${i}">${checked?'✓':''}</div>
+      <div class="tema-body"><h4>${t.t}</h4><p>${t.d}</p></div>
+    </div>`;
+  });
+  html += `<button class="reset-link" id="matResetBtn">Reiniciar avance de este curso</button>`;
+  main.innerHTML = html;
+
+  main.querySelectorAll('.tema-check').forEach(elx=>{
+    elx.addEventListener('click', ()=>{
+      const idx = Number(elx.dataset.idx);
+      materialProgress[c.id] = materialProgress[c.id] || [];
+      materialProgress[c.id][idx] = !materialProgress[c.id][idx];
+      saveProgress();
+      renderMatSidebar(document.getElementById('matSearch').value);
+      renderMatMain();
+    });
+  });
+  document.getElementById('matResetBtn').addEventListener('click', ()=>{
+    delete materialProgress[c.id];
+    saveProgress();
+    renderMatSidebar(document.getElementById('matSearch').value);
+    renderMatMain();
+  });
+}
+
+/* ================= REFUERZOS ================= */
+function renderRefuerzos(){
+  const el = document.getElementById('view-refuerzos');
+  const practicas = DATA.sessions.filter(s=>s.tipo==='Práctica Usuaria');
+  el.innerHTML = `
+    <div class="panel">
+      <h2 style="margin:0 0 10px;">Prácticas usuarias — septiembre</h2>
+      <div class="footnote" style="margin-bottom:10px;">Repaso práctico dictado por el key user de cada curso, dirigido a todos los participantes de agosto que no son el propio key user (independiente de si ya asistieron en agosto).</div>
+      <table><thead><tr><th>Curso</th><th>Fecha</th><th>Instructor (key user)</th><th>Participantes</th><th>Estado</th></tr></thead><tbody>
+      ${practicas.map(s=>`
+        <tr><td>${courseName(s.courseId)}</td><td>${s.semana}</td><td>${s.instructor}</td><td>${s.inscritos}</td><td>${badge(s.estado)}</td></tr>
+      `).join('')}
+      </tbody></table>
+      <div class="footnote">Edita estos registros desde la pestaña Calendario.</div>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0;">Bitácora de replanificaciones</h2>
+        <button class="btn sm" id="btnAddReplan">+ Registrar replanificación</button>
+      </div>
+      ${DATA.reinforcements.length===0?'<div class="empty">Sin replanificaciones registradas todavía.</div>':`
+      <table><thead><tr><th>Curso</th><th>Fecha original</th><th>Nueva fecha</th><th>Motivo</th><th>Responsable</th><th></th></tr></thead><tbody>
+      ${DATA.reinforcements.map(r=>`
+        <tr><td>${courseName(r.courseId)}</td><td>${r.fechaOriginal}</td><td>${r.fechaNueva}</td><td>${r.motivo}</td><td>${r.responsable}</td>
+        <td><button class="row-btn del" data-del="${r.id}">Eliminar</button></td></tr>
+      `).join('')}
+      </tbody></table>`}
+    </div>
+  `;
+  document.getElementById('btnAddReplan').addEventListener('click',()=>openReplanModal());
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    DATA.reinforcements = DATA.reinforcements.filter(r=>r.id!==b.dataset.del);
+    saveData(); renderAll();
+  }));
+}
+function openReplanModal(){
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <h3>Registrar replanificación</h3>
+    <div class="field"><label>Curso</label><select id="f_course">${DATA.courses.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Fecha original</label><input id="f_orig" placeholder="ej. 18 de agosto"></div>
+    <div class="field"><label>Nueva fecha</label><input id="f_nueva" placeholder="ej. 20 de agosto"></div>
+    <div class="field"><label>Motivo</label><textarea id="f_motivo"></textarea></div>
+    <div class="field"><label>Responsable</label><input id="f_resp"></div>
+    <div class="modal-actions">
+      <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+      <button class="btn sm" id="btnSaveReplan">Guardar</button>
+    </div>`;
+  openOverlay();
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  document.getElementById('btnSaveReplan').onclick = ()=>{
+    DATA.reinforcements.push({
+      id: uid('r'), courseId: document.getElementById('f_course').value,
+      fechaOriginal: document.getElementById('f_orig').value,
+      fechaNueva: document.getElementById('f_nueva').value,
+      motivo: document.getElementById('f_motivo').value,
+      responsable: document.getElementById('f_resp').value,
+    });
+    saveData(); closeOverlay(); renderAll();
+  };
+}
+
+/* ================= MATERIALES (archivos/enlaces) ================= */
+function renderMateriales(){
+  const el = document.getElementById('view-materiales');
+  el.innerHTML = `
+    <div class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0;">Materiales por curso</h2>
+        <button class="btn sm" id="btnAddMat">+ Agregar material</button>
+      </div>
+      ${DATA.materials.length===0?'<div class="empty">Sin materiales cargados.</div>':`
+      <table><thead><tr><th>Curso</th><th>Material</th><th>Enlace / Nota</th><th></th></tr></thead><tbody>
+      ${DATA.materials.map(m=>`
+        <tr><td>${courseName(m.courseId)}</td><td>${m.nombre}</td><td>${m.link?`<a href="${m.link}" target="_blank">${m.link}</a>`:m.nota||'—'}</td>
+        <td><button class="row-btn del" data-del="${m.id}">Eliminar</button></td></tr>
+      `).join('')}
+      </tbody></table>`}
+    </div>
+  `;
+  document.getElementById('btnAddMat').addEventListener('click',()=>openMatModal());
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    DATA.materials = DATA.materials.filter(m=>m.id!==b.dataset.del);
+    saveData(); renderAll();
+  }));
+}
+function openMatModal(){
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <h3>Agregar material</h3>
+    <div class="field"><label>Curso</label><select id="f_course">${DATA.courses.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Nombre del material</label><input id="f_nombre" placeholder="ej. Guía práctica MM 01"></div>
+    <div class="field"><label>Enlace (opcional)</label><input id="f_link" placeholder="https://..."></div>
+    <div class="field"><label>Nota (opcional)</label><input id="f_nota"></div>
+    <div class="modal-actions">
+      <button class="btn ghost sm" id="btnCancel">Cancelar</button>
+      <button class="btn sm" id="btnSaveMat">Guardar</button>
+    </div>`;
+  openOverlay();
+  document.getElementById('btnCancel').onclick = closeOverlay;
+  document.getElementById('btnSaveMat').onclick = ()=>{
+    DATA.materials.push({
+      id: uid('m'), courseId: document.getElementById('f_course').value,
+      nombre: document.getElementById('f_nombre').value,
+      link: document.getElementById('f_link').value,
+      nota: document.getElementById('f_nota').value,
+    });
+    saveData(); closeOverlay(); renderAll();
+  };
+}
+
+/* ================= MODAL HELPERS ================= */
+function openOverlay(){ document.getElementById('overlay').classList.add('open'); }
+function closeOverlay(){ document.getElementById('overlay').classList.remove('open'); }
+document.getElementById('overlay').addEventListener('click',(e)=>{ if(e.target.id==='overlay') closeOverlay(); });
+
+const CHECKIN_URL_KEY = 'tabsa_checkin_base_url';
+function getCheckinBaseUrl(){
+  try{ return localStorage.getItem(CHECKIN_URL_KEY) || ''; }catch(e){ return ''; }
+}
+function setCheckinBaseUrl(url){
+  try{ localStorage.setItem(CHECKIN_URL_KEY, url || ''); }catch(e){}
+}
+
+function renderQR(){
+  const el = document.getElementById('view-qr');
+  const baseUrl = getCheckinBaseUrl();
+  const sessions = DATA.sessions.filter(s=>s.fecha);
+  el.innerHTML = `
+    <div class="panel">
+      <h2>URL de la página de registro de asistencia</h2>
+      <div class="footnote" style="margin-bottom:10px;">Pega aquí la URL donde publicaste checkin.html (por ejemplo, la página de Google Sites dedicada a esto). Los QR de abajo se arman con esa base + el identificador de cada sesión.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="inpCheckinUrl" value="${baseUrl}" placeholder="https://sites.google.com/view/tu-sitio/asistencia" style="flex:1;min-width:260px;">
+        <button class="btn sm" id="btnSaveCheckinUrl">Guardar y generar QR</button>
+      </div>
+    </div>
+    ${!baseUrl ? '<div class="empty">Ingresa la URL de arriba para generar los códigos QR.</div>' : `
+    <div class="qr-grid" id="qrGrid"></div>
+    `}
+  `;
+  document.getElementById('btnSaveCheckinUrl').addEventListener('click', ()=>{
+    setCheckinBaseUrl(document.getElementById('inpCheckinUrl').value.trim());
+    renderQR();
+  });
+  if(!baseUrl) return;
+
+  const grid = document.getElementById('qrGrid');
+  sessions.forEach(s=>{
+    const c = courseById(s.courseId);
+    const card = document.createElement('div');
+    card.className = 'qr-card';
+    const url = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'session=' + encodeURIComponent(s.id);
+    card.innerHTML = `
+      <canvas id="qr_${s.id}"></canvas>
+      <div class="qc-name">${c?c.nombre:'—'}</div>
+      <div class="qc-meta">${s.tipo}${s.subtitulo?' · '+s.subtitulo:''} — ${s.semana}</div>
+      <button class="row-btn" data-dl="${s.id}">Descargar PNG</button>
+    `;
+    grid.appendChild(card);
+    new QRious({ element: document.getElementById('qr_'+s.id), value: url, size: 160, background:'#fff', foreground:'#0B2545' });
+  });
+  grid.querySelectorAll('[data-dl]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const sid = btn.dataset.dl;
+      const canvas = document.getElementById('qr_'+sid);
+      const s = sessions.find(x=>x.id===sid);
+      const c = courseById(s.courseId);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `QR_${(c?c.nombre:sid).replace(/[^a-z0-9]+/gi,'_')}_${sid}.png`;
+      a.click();
+    });
+  });
+}
+
+function renderAll(){
+  renderRoute();
+  renderDataSourceBar();
+  renderDashboard();
+  renderCalendario();
+  renderCursos();
+  renderParticipantes();
+  renderMaterial();
+  renderRefuerzos();
+  renderMateriales();
+  renderQR();
+}
+
+renderTabs();
+loadData();
+</script>
+</body>
+</html>

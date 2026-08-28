@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de Asistencia — SAP B1 TABSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B2545; --steel:#234E70; --teal:#1E9C89; --amber:#E8A03D; --coral:#D85C4A;
+  --ink:#14202B; --mist:#71889A; --line:#DCE4E8; --bg:#F3F6F7; --surface:#FFFFFF; --surface-2:#EEF3F4;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+
+.topbar{background:var(--navy);color:#EAF1F5;padding:20px 20px 16px;text-align:center;}
+.topbar .eyebrow{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8FB4D1;font-weight:600;margin-bottom:6px;}
+.topbar h1{font-size:19px;font-weight:600;}
+
+.wrap{max-width:460px;margin:0 auto;padding:20px 16px 60px;}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;}
+.card h2{font-size:15px;color:var(--navy);margin-bottom:6px;}
+.card .sub{font-size:12.5px;color:var(--mist);margin-bottom:16px;}
+
+label{display:block;font-size:12px;font-weight:600;color:var(--steel);margin-bottom:6px;}
+select,input[type=email],input[type=text],textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  font-size:15px;font-family:'Inter';background:#fff;color:var(--ink);margin-bottom:16px;
+}
+textarea{resize:vertical;min-height:70px;}
+
+.btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;}
+.btn:active{background:#122F52;}
+.btn:disabled{background:#B7CBDA;}
+.btn.ghost{background:none;color:var(--steel);border:1.5px solid var(--line);}
+.btn.teal{background:var(--teal);}
+
+.meta-pill{display:inline-block;background:var(--surface-2);color:var(--steel);font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:20px;margin:2px 4px 2px 0;}
+
+.status-ok{background:#DDEFE6;border:1px solid #B9E3CE;border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;}
+.status-ok .icon{font-size:30px;margin-bottom:6px;}
+.status-ok h3{color:#16764A;font-size:16px;margin-bottom:4px;}
+.status-ok p{font-size:12.5px;color:#3D6E56;margin:0;}
+
+.tema-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.tema-row:last-child{border-bottom:none;}
+.tema-row input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--teal);}
+.tema-row .tt{font-size:13.5px;color:var(--ink);}
+
+.stars{display:flex;gap:6px;justify-content:center;margin-bottom:18px;}
+.star{font-size:34px;cursor:pointer;color:var(--line);user-select:none;}
+.star.on{color:var(--amber);}
+
+.hidden{display:none !important;}
+.empty{text-align:center;padding:30px 10px;color:var(--mist);font-size:13.5px;}
+.footnote{font-size:11px;color:var(--mist);text-align:center;margin-top:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="eyebrow">TABSA · Implementación SAP Business One</div>
+  <h1>Registro de Asistencia</h1>
+</div>
+
+<div class="wrap" id="app">
+  <div class="empty" id="loading">Cargando información del curso...</div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz3wfSddB_ewdG60S6RY-xvHdt7ySoIiQYkzLwLPHSwMgtBqYSKACq8MVOm0Wmq9mNx1g/exec';
+
+let DATA = null;
+let selectedCourseId = null;
+let selectedSessionId = null;
+let selectedParticipant = null;
+
+const params = new URLSearchParams(window.location.search);
+const qsSession = params.get('session');
+const qsCourse = params.get('course');
+
+async function init(){
+  try{
+    const res = await fetch(SHEETS_URL, {method:'GET'});
+    const json = await res.json();
+    if(json.status !== 'ok') throw new Error(json.message || 'Error al cargar');
+    DATA = json.data;
+  }catch(e){
+    document.getElementById('app').innerHTML = `<div class="card"><div class="empty">No se pudo cargar la información. Verifica tu conexión e intenta de nuevo.<br><br>${e.message}</div></div>`;
+    return;
+  }
+
+  if(qsSession && DATA.sessions.find(s=>s.id===qsSession)){
+    selectedSessionId = qsSession;
+    selectedCourseId = DATA.sessions.find(s=>s.id===qsSession).courseId;
+    renderNameStep();
+  } else if(qsCourse && DATA.courses.find(c=>c.id===qsCourse)){
+    selectedCourseId = qsCourse;
+    renderSessionStep();
+  } else {
+    renderCourseStep();
+  }
+}
+
+function courseById(id){ return DATA.courses.find(c=>c.id===id); }
+function sessionsForCourse(id){ return DATA.sessions.filter(s=>s.courseId===id && s.fecha); }
+function participantsForSession(id){ return DATA.participants.filter(p=>p.sessionId===id); }
+
+function renderCourseStep(){
+  const app = document.getElementById('app');
+  const courses = DATA.courses.filter(c=>sessionsForCourse(c.id).length>0);
+  app.innerHTML = `
+    <div class="card">
+      <h2>¿A qué curso vienes?</h2>
+      <div class="sub">Selecciona el módulo de capacitación.</div>
+      <label>Curso</label>
+      <select id="selCourse">
+        <option value="">Selecciona...</option>
+        ${courses.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}
+      </select>
+      <button class="btn" id="btnNext" disabled>Continuar</button>
+    </div>`;
+  const sel = document.getElementById('selCourse');
+  const btn = document.getElementById('btnNext');
+  sel.addEventListener('change', ()=>{ btn.disabled = !sel.value; });
+  btn.addEventListener('click', ()=>{ selectedCourseId = sel.value; renderSessionStep(); });
+}
+
+function renderSessionStep(){
+  const app = document.getElementById('app');
+  const c = courseById(selectedCourseId);
+  const sessions = sessionsForCourse(selectedCourseId);
+  if(sessions.length === 1){
+    selectedSessionId = sessions[0].id;
+    renderNameStep();
+    return;
+  }
+  app.innerHTML = `
+    <div class="card">
+      <h2>${c.nombre}</h2>
+      <div class="sub">Hay más de una sesión programada — elige la tuya.</div>
+      <label>Sesión</label>
+      <select id="selSession">
+        <option value="">Selecciona...</option>
+        ${sessions.map(s=>`<option value="${s.id}">${s.tipo}${s.subtitulo?' — '+s.subtitulo:''} · ${s.semana}</option>`).join('')}
+      </select>
+      <button class="btn" id="btnNext" disabled>Continuar</button>
+      <button class="btn ghost" id="btnBack" style="margin-top:10px;">Volver</button>
+    </div>`;
+  const sel = document.getElementById('selSession');
+  const btn = document.getElementById('btnNext');
+  sel.addEventListener('change', ()=>{ btn.disabled = !sel.value; });
+  btn.addEventListener('click', ()=>{ selectedSessionId = sel.value; renderNameStep(); });
+  document.getElementById('btnBack').addEventListener('click', renderCourseStep);
+}
+
+function renderNameStep(){
+  const app = document.getElementById('app');
+  const c = courseById(selectedCourseId);
+  const s = DATA.sessions.find(x=>x.id===selectedSessionId);
+  const people = participantsForSession(selectedSessionId);
+  app.innerHTML = `
+    <div class="card">
+      <h2>${c.nombre}</h2>
+      <div>
+        <span class="meta-pill">${s.tipo}${s.subtitulo?' — '+s.subtitulo:''}</span>
+        <span class="meta-pill">${s.semana}</span>
+        <span class="meta-pill">${s.hora||''}</span>
+      </div>
+      <div class="sub" style="margin-top:10px;">Busca y selecciona tu nombre en la lista.</div>
+      <label>Tu nombre</label>
+      <select id="selPerson">
+        <option value="">Selecciona tu nombre...</option>
+        ${people.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('')}
+      </select>
+      ${people.length===0 ? '<div class="empty">No hay una lista de participantes cargada para esta sesión todavía.</div>' : ''}
+      <button class="btn" id="btnCheckin" disabled>Marcar mi asistencia</button>
+    </div>
+    <div class="footnote">Si no encuentras tu nombre, avisa al coordinador del curso.</div>`;
+  const sel = document.getElementById('selPerson');
+  const btn = document.getElementById('btnCheckin');
+  sel.addEventListener('change', ()=>{ btn.disabled = !sel.value; });
+  btn.addEventListener('click', async ()=>{
+    btn.disabled = true; btn.textContent = 'Registrando...';
+    selectedParticipant = people.find(p=>p.id===sel.value);
+    try{
+      const res = await fetch(SHEETS_URL, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({action:'checkin', participantId: selectedParticipant.id}),
+      });
+      const json = await res.json();
+      if(json.status !== 'ok') throw new Error(json.message||'Error');
+      renderSuccessStep(json.horaRegistro);
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Marcar mi asistencia';
+      alert('No se pudo registrar tu asistencia. Intenta de nuevo. ('+e.message+')');
+    }
+  });
+}
+
+function fmtHora(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('es-CL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+}
+
+function renderSuccessStep(horaRegistro){
+  const app = document.getElementById('app');
+  const c = courseById(selectedCourseId);
+  app.innerHTML = `
+    <div class="status-ok">
+      <div class="icon">✅</div>
+      <h3>¡Asistencia registrada!</h3>
+      <p>${selectedParticipant.nombre} — ${fmtHora(horaRegistro)}</p>
+    </div>
+    <div class="card">
+      <h2>¿Nos ayudas con tu opinión?</h2>
+      <div class="sub">Una encuesta breve (menos de 1 minuto) sobre el curso "${c.nombre}".</div>
+      <button class="btn teal" id="btnYesSurvey">Sí, responder encuesta</button>
+      <button class="btn ghost" id="btnNoSurvey" style="margin-top:10px;">No, gracias</button>
+    </div>`;
+  document.getElementById('btnYesSurvey').addEventListener('click', renderEmailStep);
+  document.getElementById('btnNoSurvey').addEventListener('click', ()=>{
+    app.innerHTML = `<div class="status-ok"><div class="icon">🙌</div><h3>¡Listo!</h3><p>Gracias, que disfrutes el curso.</p></div>`;
+  });
+}
+
+function renderEmailStep(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="card">
+      <h2>Antes de empezar</h2>
+      <div class="sub">Déjanos tu correo si quieres recibir la confirmación (opcional).</div>
+      <label>Correo electrónico (opcional)</label>
+      <input type="email" id="inpEmail" placeholder="nombre@tabsa.cl">
+      <button class="btn" id="btnToSurvey">Continuar a la encuesta</button>
+    </div>`;
+  document.getElementById('btnToSurvey').addEventListener('click', ()=>{
+    const email = document.getElementById('inpEmail').value.trim();
+    renderSurveyStep(email);
+  });
+}
+
+function renderSurveyStep(email){
+  const app = document.getElementById('app');
+  const c = courseById(selectedCourseId);
+  const temas = c.temas || [];
+  app.innerHTML = `
+    <div class="card">
+      <h2>Contenidos revisados</h2>
+      <div class="sub">Marca los temas de "${c.nombre}" que sientes que quedaron claros.</div>
+      ${temas.length===0 ? '<div class="empty">Este curso todavía no tiene temario cargado.</div>' : temas.map((t,i)=>`
+        <div class="tema-row">
+          <input type="checkbox" id="tema_${i}" checked>
+          <label for="tema_${i}" class="tt" style="margin:0;font-weight:400;">${t.t}</label>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <h2 style="text-align:center;margin-bottom:14px;">¿Qué tan satisfecho quedaste?</h2>
+      <div class="stars" id="stars">
+        ${[1,2,3,4,5].map(n=>`<span class="star" data-v="${n}">★</span>`).join('')}
+      </div>
+      <label>Comentarios (opcional)</label>
+      <textarea id="inpComentario" placeholder="¿Algo que quieras contarnos sobre el curso?"></textarea>
+      <button class="btn" id="btnSubmitSurvey">Enviar encuesta</button>
+    </div>`;
+
+  let satisfaccion = 0;
+  const starsEl = document.getElementById('stars');
+  starsEl.querySelectorAll('.star').forEach(st=>{
+    st.addEventListener('click', ()=>{
+      satisfaccion = Number(st.dataset.v);
+      starsEl.querySelectorAll('.star').forEach(s2=>{
+        s2.classList.toggle('on', Number(s2.dataset.v) <= satisfaccion);
+      });
+    });
+  });
+
+  document.getElementById('btnSubmitSurvey').addEventListener('click', async ()=>{
+    const btn = document.getElementById('btnSubmitSurvey');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    const contenidos = temas.map((t,i)=>({
+      tema: t.t, revisado: document.getElementById('tema_'+i) ? document.getElementById('tema_'+i).checked : false,
+    }));
+    try{
+      await fetch(SHEETS_URL, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({
+          action:'survey', participantId: selectedParticipant.id, nombre: selectedParticipant.nombre,
+          courseId: selectedCourseId, courseNombre: c.nombre, sessionId: selectedSessionId,
+          email, contenidos, satisfaccion, comentario: document.getElementById('inpComentario').value,
+        }),
+      });
+    }catch(e){ /* igual mostramos agradecimiento; no queremos trabar al usuario */ }
+    app.innerHTML = `<div class="status-ok"><div class="icon">🎉</div><h3>¡Gracias por tu tiempo!</h3><p>Tu opinión nos ayuda a mejorar la capacitación.</p></div>`;
+  });
+}
+
+init();
+</script>
+</body>
+</html>
